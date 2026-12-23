@@ -1,0 +1,25 @@
+name: probe
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/probe.yml"
+
+jobs:
+  probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-latest, macos-26, macos-15]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 10
+    steps:
+      - name: Show Xcode versions
+        run: |
+          echo "=== runner: ${{ matrix.runner }} ==="
+          sw_vers
+          ls /Applications | grep -i xcode || true
+          xcodebuild -version || true
+          xcrun --sdk iphoneos --show-sdk-version || true
+          swift --version || true
