@@ -74,6 +74,7 @@ final class NeteaseLoginSession {
         request.httpMethod = form.isEmpty ? "GET" : "POST"
         request.setValue(Self.origin.absoluteString + "/", forHTTPHeaderField: "Referer")
         request.setValue("web", forHTTPHeaderField: "x-os")
+        request.setValue("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36", forHTTPHeaderField: "User-Agent")
         request.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
         request.httpShouldHandleCookies = false
         if let saved = cookies.cookies(for: url), !saved.isEmpty {
