@@ -25,7 +25,7 @@ final class NeteaseLoginSession {
     }
 
     func makeQR() async throws -> QR {
-        let reply = try await request("login/qrcode/unikey", form: ["type": "3"])
+        let reply = try await request("login/qrcode/unikey", form: ["type": "3"], host: "interface.music.163.com")
         guard reply.code == 200, let key = reply.unikey ?? reply.data?.unikey, !key.isEmpty else {
             throw reply.error
         }
@@ -35,7 +35,7 @@ final class NeteaseLoginSession {
     }
 
     func poll(_ qr: QR) async throws -> Status {
-        let reply = try await request("login/qrcode/client/login", form: ["key": qr.key, "type": "3"])
+        let reply = try await request("login/qrcode/client/login", form: ["key": qr.key, "type": "3"], host: "interface.music.163.com")
         switch reply.code {
         case 800: return .expired
         case 801: return .waiting
@@ -68,8 +68,10 @@ final class NeteaseLoginSession {
     }
 
     private func request(_ route: String, form: [String: String] = [:],
-                         headers: [String: String] = [:]) async throws -> Reply {
-        let url = Self.origin.appending(path: "api/" + route)
+                         headers: [String: String] = [:], host: String? = nil) async throws -> Reply {
+        var components = URLComponents(url: Self.origin, resolvingAgainstBaseURL: false)!
+        if let host { components.host = host }
+        let url = components.url!.appending(path: "api/" + route)
         var request = URLRequest(url: url)
         request.httpMethod = form.isEmpty ? "GET" : "POST"
         request.setValue(Self.origin.absoluteString + "/", forHTTPHeaderField: "Referer")
@@ -88,7 +90,7 @@ final class NeteaseLoginSession {
         }
         let (data, response) = try await session.data(for: request)
         guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode),
-              response.url?.host == Self.origin.host else { throw URLError(.badServerResponse) }
+              response.url?.host == url.host else { throw URLError(.badServerResponse) }
         if let fields = http.allHeaderFields as? [String: String] {
             let received = HTTPCookie.cookies(withResponseHeaderFields: fields, for: url)
             cookies.setCookies(received, for: url, mainDocumentURL: Self.origin)
