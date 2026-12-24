@@ -721,7 +721,7 @@ extension Color {
 
 // navigationDestination(item:) (iOS 17)
 extension View {
-    func navigationDestination<Item: Identifiable, Destination: View>(
+    func navigationDestination<Item: Hashable, Destination: View>(
         item: Binding<Item?>,
         @ViewBuilder destination: @escaping (Item) -> Destination
     ) -> some View {
