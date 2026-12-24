@@ -31,23 +31,30 @@ workflows:
         script: |
           set -o pipefail
           mkdir -p build
-          xcodebuild \
+          xcodebuild clean build \
             -project MeloX.xcodeproj \
             -scheme MeloX \
             -configuration Release \
-            -sdk iphoneos \
             -destination 'generic/platform=iOS' \
             -derivedDataPath build/DerivedData \
+            REGISTER_APP_GROUPS=NO \
+            CODE_SIGN_STYLE=Manual \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
-            build 2>&1 | tee build/xcodebuild.log
+            CODE_SIGN_ENTITLEMENTS="" \
+            DEVELOPMENT_TEAM="" \
+            PROVISIONING_PROFILE="" \
+            PROVISIONING_PROFILE_SPECIFIER="" \
+            2>&1 | tee build/xcodebuild.log
           echo "=== BUILD SUCCEEDED ==="
       - name: Package unsigned IPA
         script: |
           APP_PATH="build/DerivedData/Build/Products/Release-iphoneos/MeloX.app"
           echo "App path: $APP_PATH"
           ls -la "$APP_PATH"
+          if [ ! -f "$APP_PATH/MeloX" ]; then echo "ERROR: main binary missing"; find build/DerivedData -name MeloX -type f | head; exit 1; fi
+          file "$APP_PATH/MeloX"
           /usr/libexec/PlistBuddy -c "Print :MinimumOSVersion" "$APP_PATH/Info.plist" || true
           /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP_PATH/Info.plist" || true
           xcrun vtool -show-build "$APP_PATH/MeloX" || true
