@@ -226,7 +226,7 @@ private struct PodcastPrimaryActions: View {
                     .frame(width: 30, height: 30)
                 }
                 .buttonStyle(.glass)
-                .buttonBorderShape(.circle)
+                .buttonBorderShape(.capsule)
                 .controlSize(.large)
                 .disabled(isSubscribing)
                 .accessibilityLabel(
@@ -298,7 +298,7 @@ private struct PodcastProgramContent: View {
                         minHeight: 220
                     )
                 } else if programs.isEmpty {
-                    ContentUnavailableView(
+                    IOS16UnavailableView(
                         emptyTitle,
                         systemImage:
                             emptyTitle == L10n.string("ui.podcasts.no_episodes")

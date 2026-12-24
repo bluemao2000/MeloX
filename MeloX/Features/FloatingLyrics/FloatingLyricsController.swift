@@ -277,7 +277,13 @@ final class FloatingLyricsController: NSObject , ObservableObject {
                 guard !Task.isCancelled else { return }
 
                 self.refreshFrame(force: true)
-                if self.displayLayer.isReadyForDisplay,
+                let layerReady: Bool
+                if #available(iOS 17.4, *) {
+                    layerReady = self.displayLayer.isReadyForDisplay
+                } else {
+                    layerReady = self.displayLayer.status == .rendering
+                }
+                if layerReady,
                    controller.isPictureInPicturePossible {
                     self.pictureInPictureStartTask = nil
                     self.errorMessage = nil

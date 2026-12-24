@@ -1,5 +1,6 @@
 import SwiftUI
 
+import Combine
 @MainActor
 final class SearchTabState : ObservableObject {
     @Published var query = ""

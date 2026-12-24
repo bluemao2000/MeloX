@@ -35,7 +35,12 @@ enum AudioPlaybackSessionConfigurator {
             || session.mode != .default
             || session.categoryOptions != options
         let needsMultichannel = !session.supportsMultichannelContent
-        let needsRouteDisconnect = !session.prefersInterruptionOnRouteDisconnect
+        let needsRouteDisconnect: Bool
+        if #available(iOS 17.0, *) {
+            needsRouteDisconnect = !session.prefersInterruptionOnRouteDisconnect
+        } else {
+            needsRouteDisconnect = false
+        }
 
         // Already in the target state: no system call, so nothing can post the
         // interruption notifications that `isApplyingConfiguration` exists to absorb.
@@ -58,7 +63,7 @@ enum AudioPlaybackSessionConfigurator {
         if needsMultichannel {
             try? session.setSupportsMultichannelContent(true)
         }
-        if needsRouteDisconnect {
+        if needsRouteDisconnect, #available(iOS 17.0, *) {
             try session.setPrefersInterruptionOnRouteDisconnect(true)
         }
         if !hasActivatedSession {

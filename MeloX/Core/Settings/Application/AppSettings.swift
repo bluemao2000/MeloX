@@ -1204,16 +1204,16 @@ final class AppSettings : ObservableObject {
         }
     }
 
-    let skylineLyrics: SkylineLyricsPreferences
-    let appleMusicLyrics: AppleMusicLyricsPreferences
-    let lyricsInterlude: LyricsInterludePreferences
-    let textPV: TextPVPreferences
-    let equalizer: AudioEqualizerPreferences
-    let autoMix: AutoMixPreferences
-    let floatingLyrics: FloatingLyricsPreferences
-    let lyricsNotifications: LyricsNotificationPreferences
-    let songRecognition: SongRecognitionPreferences
-    let contentFeatures: ContentFeaturePreferences
+    var skylineLyrics: SkylineLyricsPreferences
+    var appleMusicLyrics: AppleMusicLyricsPreferences
+    var lyricsInterlude: LyricsInterludePreferences
+    var textPV: TextPVPreferences
+    var equalizer: AudioEqualizerPreferences
+    var autoMix: AutoMixPreferences
+    var floatingLyrics: FloatingLyricsPreferences
+    var lyricsNotifications: LyricsNotificationPreferences
+    var songRecognition: SongRecognitionPreferences
+    var contentFeatures: ContentFeaturePreferences
 
 
     private let defaults: UserDefaults

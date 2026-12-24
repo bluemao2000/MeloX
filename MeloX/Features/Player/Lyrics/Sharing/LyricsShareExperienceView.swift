@@ -7,7 +7,7 @@ struct LyricsShareExperienceView: View {
 
     init(presentation: LyricSharePresentation) {
         _store = StateObject(
-            initialValue: LyricShareSelectionStore(
+            wrappedValue: LyricShareSelectionStore(
                 presentation: presentation
             )
         )

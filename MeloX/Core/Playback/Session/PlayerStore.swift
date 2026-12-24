@@ -2046,7 +2046,7 @@ final class PlayerStore : ObservableObject {
         return travelDistance.rounded()
     }
 
-    @Published private var nowPlayingLyricsDisplaySettings:
+    private var nowPlayingLyricsDisplaySettings:
         NowPlayingLyricsDisplaySettings {
         NowPlayingLyricsDisplaySettings(
             isEnabled:

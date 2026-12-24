@@ -23,7 +23,7 @@ final class FloatingLyricsPreferences : ObservableObject {
         didSet { defaults.set(movesAirPlay, forKey: Key.movesAirPlay) }
     }
 
-    @Published var usesAirPlaySlot: Bool { !showsPlayerButton && movesAirPlay }
+    var usesAirPlaySlot: Bool { !showsPlayerButton && movesAirPlay }
 
     @Published var showsTranslation: Bool {
         didSet {

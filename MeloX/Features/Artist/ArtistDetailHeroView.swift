@@ -115,7 +115,7 @@ struct ArtistDetailHeroView: View {
                         .frame(width: 28, height: 28)
                 }
                 .buttonStyle(.glass)
-                .buttonBorderShape(.circle)
+                .buttonBorderShape(.capsule)
                 .controlSize(.large)
                 .accessibilityLabel("ui.artist.info.title")
 
@@ -125,7 +125,7 @@ struct ArtistDetailHeroView: View {
                         .frame(width: 44, height: 44)
                 }
                 .buttonStyle(.glassProminent)
-                .buttonBorderShape(.circle)
+                .buttonBorderShape(.capsule)
                 .controlSize(.large)
                 .tint(primaryActionBackground)
                 .foregroundStyle(primaryActionForeground)
@@ -138,7 +138,7 @@ struct ArtistDetailHeroView: View {
                         .frame(width: 28, height: 28)
                 }
                 .buttonStyle(.glass)
-                .buttonBorderShape(.circle)
+                .buttonBorderShape(.capsule)
                 .controlSize(.large)
                 .disabled(isChangingFollowState || !canFollow)
                 .accessibilityLabel(

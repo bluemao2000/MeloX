@@ -141,9 +141,9 @@ extension TextPVEffectPainter {
         strokeColor: Color? = nil,
         strokeWidth: CGFloat = 0
     ) {
-        var text = Text(verbatim: string)
+        var text: Text = Text(verbatim: string)
             .font(font(size: size, family: family, weight: weight))
-            .foregroundStyle(color.opacity(opacity))
+            .foregroundColor(color.opacity(opacity))
         if tracking != 0 {
             text = text.tracking(tracking)
         }
@@ -156,7 +156,7 @@ extension TextPVEffectPainter {
             let stroke = context.resolve(
                 Text(verbatim: string)
                     .font(font(size: size, family: family, weight: weight))
-                    .foregroundStyle(strokeColor.opacity(opacity))
+                    .foregroundColor(strokeColor.opacity(opacity))
                     .tracking(tracking)
             )
             for direction in TextPVTextResources.strokeDirections {

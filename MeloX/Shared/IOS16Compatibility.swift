@@ -662,3 +662,112 @@ extension Shape where Self == RoundedRectangle {
         RoundedRectangle(cornerSize: cornerSize, style: style)
     }
 }
+
+// MARK: - Round 2 shims
+
+extension ToolbarContent {
+    /// iOS 26 toolbar shared-background visibility; no-op on iOS 16.
+    /// (The View shim above does not cover ToolbarContent call sites.)
+    func sharedBackgroundVisibility(_ visibility: Visibility) -> some ToolbarContent {
+        self
+    }
+}
+
+// Liquid Glass effect (iOS 26) applied directly to views, e.g. the
+// Tablet now-playing surfaces if they are compiled.
+struct IOS16Glass {
+    static var clear: IOS16Glass { IOS16Glass() }
+    static var regular: IOS16Glass { IOS16Glass() }
+    func interactive(_ isInteractive: Bool = true) -> IOS16Glass { self }
+    func tint(_ color: Color?) -> IOS16Glass { self }
+}
+
+extension View {
+    func glassEffect<S: Shape>(_ glass: IOS16Glass, in shape: S) -> some View {
+        background(.ultraThinMaterial, in: shape)
+    }
+
+    func glassEffect(_ glass: IOS16Glass) -> some View {
+        background(.ultraThinMaterial, in: Capsule())
+    }
+}
+
+// Color.mix (iOS 18)
+struct IOS16ColorMixSpace {
+    static var perceptual: IOS16ColorMixSpace { IOS16ColorMixSpace() }
+    static var device: IOS16ColorMixSpace { IOS16ColorMixSpace() }
+}
+
+extension Color {
+    func mix(
+        with color: Color,
+        by fraction: Double,
+        in colorSpace: IOS16ColorMixSpace
+    ) -> Color {
+        let clamped = min(max(fraction, 0), 1)
+        var r1: CGFloat = 0, g1: CGFloat = 0, b1: CGFloat = 0, a1: CGFloat = 0
+        var r2: CGFloat = 0, g2: CGFloat = 0, b2: CGFloat = 0, a2: CGFloat = 0
+        UIColor(self).getRed(&r1, green: &g1, blue: &b1, alpha: &a1)
+        UIColor(color).getRed(&r2, green: &g2, blue: &b2, alpha: &a2)
+        let t = CGFloat(clamped)
+        return Color(
+            red: Double(r1 + (r2 - r1) * t),
+            green: Double(g1 + (g2 - g1) * t),
+            blue: Double(b1 + (b2 - b1) * t),
+            opacity: Double(a1 + (a2 - a1) * t)
+        )
+    }
+}
+
+// navigationDestination(item:) (iOS 17)
+extension View {
+    func navigationDestination<Item: Identifiable, Destination: View>(
+        item: Binding<Item?>,
+        @ViewBuilder destination: @escaping (Item) -> Destination
+    ) -> some View {
+        background(
+            NavigationLink(
+                isActive: Binding(
+                    get: { item.wrappedValue != nil },
+                    set: { if !$0 { item.wrappedValue = nil } }
+                )
+            ) {
+                if let value = item.wrappedValue {
+                    destination(value)
+                }
+            } label: {
+                EmptyView()
+            }
+            .hidden()
+        )
+    }
+}
+
+/// ContentUnavailableView with an already-localized String title
+/// (the LocalizedStringKey init cannot take L10n.string results, and a
+/// String overload would be ambiguous at string-literal call sites).
+struct IOS16UnavailableView: View {
+    private let title: String
+    private let systemImage: String
+    private let description: Text?
+
+    init(_ title: String, systemImage: String, description: Text? = nil) {
+        self.title = title
+        self.systemImage = systemImage
+        self.description = description
+    }
+
+    var body: some View {
+        ContentUnavailableView(
+            label: {
+                SwiftUI.Label {
+                    Text(verbatim: title)
+                } icon: {
+                    Image(systemName: systemImage)
+                }
+            },
+            description: { description },
+            actions: { EmptyView() }
+        )
+    }
+}

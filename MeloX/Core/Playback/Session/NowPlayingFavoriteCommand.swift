@@ -1,3 +1,5 @@
+import Combine
+import Combine
 import MediaPlayer
 
 @MainActor
@@ -7,7 +9,7 @@ final class NowPlayingFavoriteCommand {
     private let settings: AppSettings
     private var songID: Int?
     private var target: Any?
-    private var observation: Task<Void, Never>?
+    private var observation: AnyCancellable?
 
     init(library: LibraryStore, settings: AppSettings) {
         self.library = library
@@ -42,21 +44,26 @@ final class NowPlayingFavoriteCommand {
             return DispatchQueue.main.sync(execute: handle)
         }
 
-        let states = Observations { [library, settings] in
+        // iOS 16: Observations (iOS 26) replaced by Combine change feeds.
+        let update: @MainActor () -> Void = { [weak self] in
+            guard let self, self.songID == song.id else { return }
             let enabled = settings.systemFavoriteCommandEnabled && library.hasCurrentFavoriteStatus
             let liked = enabled && library.contains(song: song)
             let title = L10n.string(liked ? "ui.common.unfavorite" : "ui.common.favorite", locale: settings.appLanguage.locale)
-            return (enabled: enabled, liked: liked, title: title)
+            command.localizedTitle = title
+            command.localizedShortTitle = title
+            command.isActive = liked
+            command.isEnabled = enabled
         }
-        observation = Task { [weak self] in
-            for await state in states {
-                guard !Task.isCancelled, let self, self.songID == song.id else { return }
-                command.localizedTitle = state.title
-                command.localizedShortTitle = state.title
-                command.isActive = state.liked
-                command.isEnabled = state.enabled
+        update()
+        observation = library.objectWillChange
+            .merge(with: settings.objectWillChange)
+            .receive(on: DispatchQueue.main)
+            .sink { _ in
+                // objectWillChange fires before the mutation lands; defer
+                // one runloop turn so the new values are visible.
+                DispatchQueue.main.async { update() }
             }
-        }
     }
 
     func setLiked(_ liked: Bool, for song: Song) -> MPRemoteCommandHandlerStatus {

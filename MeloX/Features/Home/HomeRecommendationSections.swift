@@ -96,7 +96,7 @@ private struct HomeMediaStrip<Content: View>: View {
                     }
                     .labelStyle(.iconOnly)
                     .buttonStyle(.bordered)
-                    .buttonBorderShape(.circle)
+                    .buttonBorderShape(.capsule)
                     .accessibilityLabel(L10n.format("ui.common.play_named", title))
                 }
             }

@@ -51,13 +51,15 @@ struct SearchView: View {
         }
         .overlay {
             if search.sourceID.isEmpty, !trimmedQuery.isEmpty, case .failed(let message) = phase {
-                ContentUnavailableView(
-                    recognizedLink == nil
-                        ? L10n.string("ui.search.failed")
-                        : L10n.string("ui.search.link_failed"),
-                    systemImage: recognizedLink == nil
-                        ? "exclamationmark.magnifyingglass"
-                        : "link.badge.plus",
+                let failureTitle: String = recognizedLink == nil
+                    ? L10n.string("ui.search.failed")
+                    : L10n.string("ui.search.link_failed")
+                let failureImage: String = recognizedLink == nil
+                    ? "exclamationmark.magnifyingglass"
+                    : "link.badge.plus"
+                IOS16UnavailableView(
+                    failureTitle,
+                    systemImage: failureImage,
                     description: Text(message)
                 )
             } else if search.sourceID.isEmpty, recognizedLink == nil,

@@ -88,7 +88,12 @@
 			membershipExceptions = (
 				Info.plist,
 				"AppIcon.icon",
-				"Features/Player/NowPlaying/Tablet",
+				"Features/Player/NowPlaying/Tablet/NowPlayingAdaptiveView.swift",
+				"Features/Player/NowPlaying/Tablet/NowPlayingTabletLayout.swift",
+				"Features/Player/NowPlaying/Tablet/NowPlayingTabletPageSwitcher.swift",
+				"Features/Player/NowPlaying/Tablet/NowPlayingTabletPanels.swift",
+				"Features/Player/NowPlaying/Tablet/NowPlayingTabletPlayerColumn.swift",
+				"Features/Player/NowPlaying/Tablet/NowPlayingTabletView.swift",
 				"Features/SongRecognition/SongRecognitionSystemAudioCapture.swift",
 				"Core/LiveActivity/LyricsLiveActivityController.swift",
 				"Features/Player/NowPlaying/AppleMusicBackdrop/AppleMusicBackdropShader.swift",

@@ -1,6 +1,7 @@
 import SwiftUI
 import WebKit
 
+import Combine
 /// SMS stays in NetEase's own URS control, including its verification challenges and one-time code.
 @MainActor
 final class NeteaseWebSignIn: NSObject, WKNavigationDelegate, WKScriptMessageHandler , ObservableObject {

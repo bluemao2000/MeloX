@@ -1,6 +1,7 @@
 import SwiftUI
 import WebKit
 
+import Combine
 /// Cookies for this interactive login live in a fresh WebKit store. Only the requested names and hosts can leave it.
 @MainActor
 final class MusicSourceWebLogin: NSObject, WKNavigationDelegate , ObservableObject {

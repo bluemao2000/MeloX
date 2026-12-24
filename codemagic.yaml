@@ -29,7 +29,6 @@ workflows:
           swift --version
       - name: Build MeloX (unsigned, iOS 16)
         script: |
-          set -o pipefail
           mkdir -p build
           xcodebuild clean build \
             -project MeloX.xcodeproj \
@@ -46,7 +45,14 @@ workflows:
             DEVELOPMENT_TEAM="" \
             PROVISIONING_PROFILE="" \
             PROVISIONING_PROFILE_SPECIFIER="" \
-            2>&1 | tee build/xcodebuild.log
+            > build/xcodebuild.log 2>&1
+          BUILD_STATUS=$?
+          if [ "$BUILD_STATUS" -ne 0 ]; then
+            echo "=== BUILD FAILED (exit $BUILD_STATUS) ==="
+            grep -E "error:" build/xcodebuild.log | sort -u | head -n 200
+            tail -n 100 build/xcodebuild.log
+            exit 1
+          fi
           echo "=== BUILD SUCCEEDED ==="
       - name: Package unsigned IPA
         script: |

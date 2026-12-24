@@ -53,7 +53,7 @@ struct NeteaseMessageContactsView: View {
                     Task { await load() }
                 }
             case .loaded where filteredContacts.isEmpty:
-                ContentUnavailableView(
+                IOS16UnavailableView(
                     searchQuery.isEmpty
                         ? L10n.string("ui.messages.no_contacts")
                         : L10n.string("ui.messages.contacts_not_found"),

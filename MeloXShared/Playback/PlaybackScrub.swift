@@ -1,5 +1,6 @@
 import SwiftUI
 
+import Combine
 @MainActor
 final class PlaybackScrub : ObservableObject {
     @Published private var songID: Int?

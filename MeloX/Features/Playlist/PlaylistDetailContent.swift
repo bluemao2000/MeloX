@@ -382,7 +382,7 @@ struct MusicCollectionPrimaryActions: View {
                         .frame(width: 30, height: 30)
                 }
                 .buttonStyle(.glass)
-                .buttonBorderShape(.circle)
+                .buttonBorderShape(.capsule)
                 .controlSize(detailMetrics.usesAdaptiveHeader ? .regular : .large)
                 .disabled(tracks.isEmpty)
                 .accessibilityLabel("ui.player.shuffle")
@@ -427,7 +427,7 @@ struct MusicCollectionPrimaryActions: View {
                     .frame(width: 30, height: 30)
                 }
                 .buttonStyle(.glass)
-                .buttonBorderShape(.circle)
+                .buttonBorderShape(.capsule)
                 .controlSize(detailMetrics.usesAdaptiveHeader ? .regular : .large)
                 .accessibilityLabel(
                     isSaved

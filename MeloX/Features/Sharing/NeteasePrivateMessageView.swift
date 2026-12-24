@@ -106,7 +106,7 @@ struct NeteasePrivateMessageView: View {
             .listRowBackground(Color.clear)
         case .loaded:
             if filteredContacts.isEmpty {
-                ContentUnavailableView(
+                IOS16UnavailableView(
                     searchQuery.isEmpty
                         ? L10n.string("ui.messages.no_contacts")
                         : L10n.string("ui.messages.contacts_not_found"),

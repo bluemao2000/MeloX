@@ -69,21 +69,21 @@ struct MeloXApp: App {
             settings: settings,
             lyricsStore: lyrics
         )
-        _settings = StateObject(initialValue: settings)
-        _api = StateObject(initialValue: api)
-        _library = StateObject(initialValue: library)
-        _cloud = StateObject(initialValue: cloud)
-        _downloads = StateObject(initialValue: downloads)
-        _player = StateObject(initialValue: player)
+        _settings = StateObject(wrappedValue: settings)
+        _api = StateObject(wrappedValue: api)
+        _library = StateObject(wrappedValue: library)
+        _cloud = StateObject(wrappedValue: cloud)
+        _downloads = StateObject(wrappedValue: downloads)
+        _player = StateObject(wrappedValue: player)
         _phoneWatchSync = State(initialValue: phoneWatchSync)
-        _listenTogether = StateObject(initialValue: listenTogether)
-        _lyrics = StateObject(initialValue: lyrics)
-        _floatingLyrics = StateObject(initialValue: floatingLyrics)
+        _listenTogether = StateObject(wrappedValue: listenTogether)
+        _lyrics = StateObject(wrappedValue: lyrics)
+        _floatingLyrics = StateObject(wrappedValue: floatingLyrics)
         _lyricsNotifications = StateObject(
-            initialValue: lyricsNotifications
+            wrappedValue: lyricsNotifications
         )
-        _screenAwakeCoordinator = StateObject(initialValue: ScreenAwakeCoordinator())
-        _releaseNotes = StateObject(initialValue: releaseNotes)
+        _screenAwakeCoordinator = StateObject(wrappedValue: ScreenAwakeCoordinator())
+        _releaseNotes = StateObject(wrappedValue: releaseNotes)
     }
 
     var body: some Scene {
