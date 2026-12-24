@@ -25,7 +25,7 @@ final class NeteaseLoginSession {
     }
 
     func makeQR() async throws -> QR {
-        let reply = try await request("login/qrcode/unikey", form: ["type": "3"], host: "interface.music.163.com")
+        let reply = try await request("login/qrcode/unikey", form: ["type": "3"])
         guard reply.code == 200, let key = reply.unikey ?? reply.data?.unikey, !key.isEmpty else {
             throw reply.error
         }
@@ -35,7 +35,7 @@ final class NeteaseLoginSession {
     }
 
     func poll(_ qr: QR) async throws -> Status {
-        let reply = try await request("login/qrcode/client/login", form: ["key": qr.key, "type": "3"], host: "interface.music.163.com")
+        let reply = try await request("login/qrcode/client/login", form: ["key": qr.key, "type": "3"])
         switch reply.code {
         case 800: return .expired
         case 801: return .waiting
@@ -68,15 +68,12 @@ final class NeteaseLoginSession {
     }
 
     private func request(_ route: String, form: [String: String] = [:],
-                         headers: [String: String] = [:], host: String? = nil) async throws -> Reply {
-        var components = URLComponents(url: Self.origin, resolvingAgainstBaseURL: false)!
-        if let host { components.host = host }
-        let url = components.url!.appending(path: "api/" + route)
+                         headers: [String: String] = [:]) async throws -> Reply {
+        let url = Self.origin.appending(path: "api/" + route)
         var request = URLRequest(url: url)
         request.httpMethod = form.isEmpty ? "GET" : "POST"
         request.setValue(Self.origin.absoluteString + "/", forHTTPHeaderField: "Referer")
         request.setValue("web", forHTTPHeaderField: "x-os")
-        request.setValue("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36", forHTTPHeaderField: "User-Agent")
         request.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
         request.httpShouldHandleCookies = false
         if let saved = cookies.cookies(for: url), !saved.isEmpty {
@@ -90,7 +87,7 @@ final class NeteaseLoginSession {
         }
         let (data, response) = try await session.data(for: request)
         guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode),
-              response.url?.host == url.host else { throw URLError(.badServerResponse) }
+              response.url?.host == Self.origin.host else { throw URLError(.badServerResponse) }
         if let fields = http.allHeaderFields as? [String: String] {
             let received = HTTPCookie.cookies(withResponseHeaderFields: fields, for: url)
             cookies.setCookies(received, for: url, mainDocumentURL: Self.origin)
@@ -106,7 +103,7 @@ final class NeteaseLoginSession {
         let unikey: String?
         let account: Account?
         let message: String?
-        var error: LoginError { .service(message) }
+        var error: LoginError { .service(message.map { "\($0)（\(code)）" }) }
     }
 
     enum LoginError: LocalizedError {

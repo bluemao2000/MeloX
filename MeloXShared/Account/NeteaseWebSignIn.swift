@@ -15,7 +15,7 @@ final class NeteaseWebSignIn: NSObject, WKNavigationDelegate, WKScriptMessageHan
         self.sms = sms
         let configuration = WKWebViewConfiguration()
         configuration.websiteDataStore = .nonPersistent()
-        configuration.defaultWebpagePreferences.preferredContentMode = .desktop
+        configuration.defaultWebpagePreferences.preferredContentMode = .mobile
         if sms {
             configuration.userContentController.addUserScript(.init(source: Self.smsScript, injectionTime: .atDocumentEnd,
                                                                     forMainFrameOnly: true))
@@ -23,7 +23,7 @@ final class NeteaseWebSignIn: NSObject, WKNavigationDelegate, WKScriptMessageHan
         browser = WKWebView(frame: .zero, configuration: configuration)
         super.init()
         browser.navigationDelegate = self
-        browser.customUserAgent = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+        browser.customUserAgent = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1"
     }
 
     func signIn() async throws -> String {
@@ -156,7 +156,7 @@ struct NeteaseWebSignInView: View {
         ZStack {
             if let page, failure == nil {
                 NeteaseLoginBrowser(browser: page.browser)
-                    .opacity(page.ready ? 1 : 0)
+                    .opacity(1)
             }
             if let failure {
                 VStack(spacing: 12) {
