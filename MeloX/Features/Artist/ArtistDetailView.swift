@@ -3,9 +3,9 @@ import SwiftUI
 struct ArtistDetailView: View {
     let id: Int
 
-    @Environment(NeteaseAPI.self) private var api
-    @Environment(PlayerStore.self) private var player
-    @Environment(LibraryStore.self) private var library
+    @EnvironmentObject private var api: NeteaseAPI
+    @EnvironmentObject private var player: PlayerStore
+    @EnvironmentObject private var library: LibraryStore
     @Environment(\.colorScheme) private var systemColorScheme
     @Environment(\.accessibilityReduceMotion) private var accessibilityReduceMotion
 
@@ -116,7 +116,7 @@ struct ArtistDetailView: View {
 
     @ToolbarContentBuilder
     private func artistToolbar(for artist: Artist) -> some ToolbarContent {
-        ToolbarItemGroup(placement: .topBarTrailing) {
+        ToolbarItemGroup(placement: .navigationBarTrailing) {
             if let shareURL = URL(string: "https://music.163.com/artist?id=\(artist.id)") {
                 ShareLink(item: shareURL) {
                     MusicToolbarSymbol(systemName: "square.and.arrow.up")

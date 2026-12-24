@@ -1,14 +1,13 @@
 import Foundation
-import Observation
+import Combine
 
 @MainActor
-@Observable
-final class MusicCollectionDownloadCoordinator {
-    private(set) var isSelecting = false
-    private(set) var selectedSongIDs: Set<Int> = []
-    private(set) var isPreparing = false
-    private(set) var preparingSongCount = 0
-    private(set) var errorMessage: String?
+final class MusicCollectionDownloadCoordinator : ObservableObject {
+    @Published private(set) var isSelecting = false
+    @Published private(set) var selectedSongIDs: Set<Int> = []
+    @Published private(set) var isPreparing = false
+    @Published private(set) var preparingSongCount = 0
+    @Published private(set) var errorMessage: String?
 
     func beginSelection() {
         selectedSongIDs.removeAll()

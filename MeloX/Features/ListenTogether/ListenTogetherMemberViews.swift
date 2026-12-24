@@ -24,7 +24,7 @@ struct ListenTogetherMemberRows: View {
 
 struct ListenTogetherMembersView: View {
     @Environment(\.dismiss) private var dismiss
-    @Environment(ListenTogetherStore.self) private var listenTogether
+    @EnvironmentObject private var listenTogether: ListenTogetherStore
 
     var body: some View {
         NavigationStack {

@@ -3,8 +3,8 @@ import SwiftUI
 struct TextPVLyricsView: View {
     @Environment(\.accessibilityReduceMotion) private var accessibilityReduceMotion
     @Environment(\.effectiveLyricsRefreshRate) private var effectiveLyricsRefreshRate
-    @Environment(PlayerStore.self) private var player
-    @Environment(AppSettings.self) private var settings
+    @EnvironmentObject private var player: PlayerStore
+    @EnvironmentObject private var settings: AppSettings
 
     let lyrics: [LyricLine]
     let errorMessage: String?

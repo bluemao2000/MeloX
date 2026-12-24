@@ -1,19 +1,18 @@
 import Foundation
-import Observation
+import Combine
 
 @MainActor
-@Observable
-final class PlaybackSleepTimer {
-    private(set) var endDate: Date?
+final class PlaybackSleepTimer : ObservableObject {
+    @Published private(set) var endDate: Date?
 
     var isActive: Bool {
         endDate != nil
     }
 
-    @ObservationIgnored
+
     private var expirationTask: Task<Void, Never>?
 
-    @ObservationIgnored
+
     private var expirationHandler: (() -> Void)?
 
     func setExpirationHandler(_ handler: @escaping () -> Void) {

@@ -1,8 +1,8 @@
 import SwiftUI
 
 struct FloatingLyricsButton: View {
-    @Environment(PlayerStore.self) private var player
-    @Environment(FloatingLyricsController.self) private var floatingLyrics
+    @EnvironmentObject private var player: PlayerStore
+    @EnvironmentObject private var floatingLyrics: FloatingLyricsController
 
     var body: some View {
         Button {

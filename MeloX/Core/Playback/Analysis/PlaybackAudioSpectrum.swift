@@ -1,6 +1,5 @@
 import AVFoundation
 import Foundation
-import Synchronization
 
 nonisolated struct PlaybackAudioSpectrumSnapshot:
     Equatable,
@@ -19,74 +18,37 @@ nonisolated struct PlaybackAudioSpectrumSnapshot:
     let overall: Float
 }
 
-nonisolated final class SharedPlaybackAudioSpectrum: Sendable {
-    private let revision = Atomic<UInt64>(0)
-    private let lowAndMid = Atomic<UInt64>(0)
-    private let highAndOverall = Atomic<UInt64>(0)
-    private let enabled = Atomic<Bool>(false)
+nonisolated final class SharedPlaybackAudioSpectrum: @unchecked Sendable {
+    private let lock = NSLock()
+    private var storedSnapshot = PlaybackAudioSpectrumSnapshot.zero
+    private var storedEnabled = false
 
     var isEnabled: Bool {
-        enabled.load(ordering: .relaxed)
+        lock.lock()
+        defer { lock.unlock() }
+        return storedEnabled
     }
 
     func setEnabled(_ isEnabled: Bool) {
-        let previous = enabled.exchange(isEnabled, ordering: .acquiringAndReleasing)
+        lock.lock()
+        let previous = storedEnabled
+        storedEnabled = isEnabled
         if previous && !isEnabled {
-            publish(.zero)
+            storedSnapshot = .zero
         }
+        lock.unlock()
     }
 
     func publish(_ snapshot: PlaybackAudioSpectrumSnapshot) {
-        revision.wrappingAdd(
-            1,
-            ordering: .acquiringAndReleasing
-        )
-        lowAndMid.store(
-            Self.pack(snapshot.low, snapshot.mid),
-            ordering: .relaxed
-        )
-        highAndOverall.store(
-            Self.pack(snapshot.high, snapshot.overall),
-            ordering: .relaxed
-        )
-        revision.wrappingAdd(1, ordering: .releasing)
+        lock.lock()
+        storedSnapshot = snapshot
+        lock.unlock()
     }
 
     func snapshot() -> PlaybackAudioSpectrumSnapshot {
-        while true {
-            let startingRevision = revision.load(ordering: .acquiring)
-            guard startingRevision.isMultiple(of: 2) else { continue }
-
-            let packedLowAndMid = lowAndMid.load(ordering: .relaxed)
-            let packedHighAndOverall = highAndOverall.load(
-                ordering: .relaxed
-            )
-            let endingRevision = revision.load(ordering: .acquiring)
-            guard startingRevision == endingRevision else { continue }
-
-            let lowAndMid = Self.unpack(packedLowAndMid)
-            let highAndOverall = Self.unpack(packedHighAndOverall)
-            return PlaybackAudioSpectrumSnapshot(
-                low: lowAndMid.first,
-                mid: lowAndMid.second,
-                high: highAndOverall.first,
-                overall: highAndOverall.second
-            )
-        }
-    }
-
-    private static func pack(_ first: Float, _ second: Float) -> UInt64 {
-        UInt64(first.bitPattern)
-            | UInt64(second.bitPattern) << 32
-    }
-
-    private static func unpack(
-        _ packedValue: UInt64
-    ) -> (first: Float, second: Float) {
-        (
-            Float(bitPattern: UInt32(truncatingIfNeeded: packedValue)),
-            Float(bitPattern: UInt32(truncatingIfNeeded: packedValue >> 32))
-        )
+        lock.lock()
+        defer { lock.unlock() }
+        return storedSnapshot
     }
 }
 

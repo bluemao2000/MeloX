@@ -3,8 +3,8 @@ import SwiftUI
 struct LibrarySongsView: View {
     let searchQuery: String
 
-    @Environment(LibraryStore.self) private var library
-    @Environment(PlayerStore.self) private var player
+    @EnvironmentObject private var library: LibraryStore
+    @EnvironmentObject private var player: PlayerStore
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var searchReloadToken = 0
@@ -13,7 +13,7 @@ struct LibrarySongsView: View {
     @State private var heartModeErrorMessage: String?
     @State private var playbackErrorMessage: String?
     @State private var playRequestID: UUID?
-    @State private var trackLocator = MusicCollectionTrackLocator()
+    @StateObject private var trackLocator = MusicCollectionTrackLocator()
     @State private var songToLocate: Int?
     @State private var locateErrorMessage: String?
 
@@ -79,7 +79,7 @@ struct LibrarySongsView: View {
         }
         .listStyle(.plain)
         .toolbar {
-            ToolbarItemGroup(placement: .topBarTrailing) {
+            ToolbarItemGroup(placement: .navigationBarTrailing) {
                 if songToLocate != nil {
                     ProgressView()
                         .accessibilityLabel("ui.collection.locating_playing")

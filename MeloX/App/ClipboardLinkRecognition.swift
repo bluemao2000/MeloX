@@ -14,8 +14,8 @@ private enum ClipboardLinkOpenError: LocalizedError {
 
 struct ClipboardLinkRecognitionModifier: ViewModifier {
     @Environment(\.scenePhase) private var scenePhase
-    @Environment(AppSettings.self) private var settings
-    @Environment(NeteaseAPI.self) private var api
+    @EnvironmentObject private var settings: AppSettings
+    @EnvironmentObject private var api: NeteaseAPI
 
     let onOpenSong: (Song) -> Void
 

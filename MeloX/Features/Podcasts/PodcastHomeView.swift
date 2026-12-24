@@ -1,8 +1,8 @@
 import SwiftUI
 
 struct PodcastHomeView: View {
-    @Environment(NeteaseAPI.self) private var api
-    @Environment(LibraryStore.self) private var library
+    @EnvironmentObject private var api: NeteaseAPI
+    @EnvironmentObject private var library: LibraryStore
 
     let showsNavigationTitle: Bool
 

@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct NewAlbumsView: View {
-    @Environment(NeteaseAPI.self) private var api
+    @EnvironmentObject private var api: NeteaseAPI
 
     @State private var albums: [Album] = []
     @State private var phase: LoadingPhase = .loading

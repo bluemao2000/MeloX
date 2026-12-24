@@ -59,6 +59,8 @@ struct AppleMusicLyricRowView: View, Equatable {
     let onGeometryChange: (AppleMusicLyricGeometryMeasurement) -> Void
     let onRowDisappear: () -> Void
 
+    @State private var rowFrame = CGRect.zero
+
     static func == (
         lhs: AppleMusicLyricRowView,
         rhs: AppleMusicLyricRowView
@@ -156,6 +158,9 @@ struct AppleMusicLyricRowView: View, Equatable {
             )
         } action: { measurement in
             onGeometryChange(measurement)
+            if rowFrame != measurement.frame {
+                rowFrame = measurement.frame
+            }
         }
         .onDisappear(perform: onRowDisappear)
         .accessibilityLabel(accessibilityLabelText)
@@ -186,54 +191,23 @@ struct AppleMusicLyricRowView: View, Equatable {
         return rowContent
             .opacity(resolvedRowOpacity(focusProgress: focusProgress.color))
             .contentShape(.rect)
-            .visualEffect { content, geometry in
-                let frame = geometry.frame(
-                    in: .named(LyricViewport.visible)
-                )
-                let visualMidY = frame.midY + movementOffset
-                let distance = AppleMusicLyricsView.lyricVisualDistance(
-                    visualMidY: visualMidY,
+            .modifier(
+                IOS16LyricRowVisualEffect(
+                    frame: rowFrame,
+                    movementOffset: movementOffset,
                     focusAnchorY: focusAnchorY,
-                    expandedBottomProgress: hiddenInterfaceProgress
+                    hiddenInterfaceProgress: hiddenInterfaceProgress,
+                    distanceBlurScale: distanceBlurScale,
+                    hiddenInterfaceBlurScale: hiddenInterfaceBlurScale,
+                    viewportHeight: viewportHeight,
+                    lyricStride: lyricStride,
+                    activeBlurIntensity: activeBlurIntensity,
+                    motionProfile: motionProfile,
+                    distanceDimAmount: distanceDimAmount,
+                    isIndependentVocal: isIndependentVocal,
+                    focusProgress: focusProgress
                 )
-                let activeDistanceBlurScale =
-                    distanceBlurScale
-                    + (hiddenInterfaceBlurScale - distanceBlurScale)
-                        * hiddenInterfaceProgress
-                let bottomRevealOpacity =
-                    AppleMusicLyricsView.lyricBottomRevealOpacity(
-                        frame: frame,
-                        movementOffset: movementOffset,
-                        viewportHeight: viewportHeight
-                    )
-                let distanceOpacity: Double =
-                    if isIndependentVocal {
-                        1
-                    } else if motionProfile == nil {
-                        AppleMusicLyricsView.lyricOpacity(
-                            forPixelDistance: distance,
-                            lyricStride: lyricStride,
-                            dimAmount: distanceDimAmount,
-                            focusProgress: focusProgress.color
-                        )
-                    } else {
-                        1
-                    }
-                let blurRadius = isIndependentVocal
-                    ? 0
-                    : AppleMusicLyricsView.lyricDistanceBlurRadius(
-                        forPixelDistance: distance,
-                        lyricStride: lyricStride,
-                        intensity:
-                            activeBlurIntensity * activeDistanceBlurScale,
-                        focusProgress: focusProgress.blur,
-                        motionProfile: motionProfile
-                    )
-                return content
-                    .blur(radius: blurRadius)
-                    .opacity(distanceOpacity * bottomRevealOpacity)
-                    .offset(y: movementOffset)
-            }
+            )
     }
 
     private func resolvedRowOpacity(focusProgress: CGFloat) -> Double {
@@ -297,5 +271,69 @@ struct AppleMusicLyricRowView: View, Equatable {
                     motionProfile != nil && usesIncreasedContrast
             )
         }
+    }
+}
+
+/// iOS 16 replacement for the iOS 17 `visualEffect` row presentation:
+/// distance-based blur/opacity computed from the measured row frame.
+private struct IOS16LyricRowVisualEffect: ViewModifier {
+    let frame: CGRect
+    let movementOffset: CGFloat
+    let focusAnchorY: CGFloat
+    let hiddenInterfaceProgress: CGFloat
+    let distanceBlurScale: CGFloat
+    let hiddenInterfaceBlurScale: CGFloat
+    let viewportHeight: CGFloat
+    let lyricStride: CGFloat
+    let activeBlurIntensity: CGFloat
+    let motionProfile: AppleMusicLyricsMotionProfile?
+    let distanceDimAmount: Double
+    let isIndependentVocal: Bool
+    let focusProgress: LyricFocusVisualProgress
+
+    func body(content: Content) -> some View {
+        let visualMidY = frame.midY + movementOffset
+        let distance = AppleMusicLyricsView.lyricVisualDistance(
+            visualMidY: visualMidY,
+            focusAnchorY: focusAnchorY,
+            expandedBottomProgress: hiddenInterfaceProgress
+        )
+        let activeDistanceBlurScale =
+            distanceBlurScale
+            + (hiddenInterfaceBlurScale - distanceBlurScale)
+                * hiddenInterfaceProgress
+        let bottomRevealOpacity =
+            AppleMusicLyricsView.lyricBottomRevealOpacity(
+                frame: frame,
+                movementOffset: movementOffset,
+                viewportHeight: viewportHeight
+            )
+        let distanceOpacity: Double =
+            if isIndependentVocal {
+                1
+            } else if motionProfile == nil {
+                AppleMusicLyricsView.lyricOpacity(
+                    forPixelDistance: distance,
+                    lyricStride: lyricStride,
+                    dimAmount: distanceDimAmount,
+                    focusProgress: focusProgress.color
+                )
+            } else {
+                1
+            }
+        let blurRadius = isIndependentVocal
+            ? 0
+            : AppleMusicLyricsView.lyricDistanceBlurRadius(
+                forPixelDistance: distance,
+                lyricStride: lyricStride,
+                intensity:
+                    activeBlurIntensity * activeDistanceBlurScale,
+                focusProgress: focusProgress.blur,
+                motionProfile: motionProfile
+            )
+        return content
+            .blur(radius: blurRadius)
+            .opacity(distanceOpacity * bottomRevealOpacity)
+            .offset(y: movementOffset)
     }
 }

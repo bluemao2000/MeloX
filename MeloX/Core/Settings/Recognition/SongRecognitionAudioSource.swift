@@ -8,9 +8,6 @@ enum SongRecognitionAudioSource: String, CaseIterable, Identifiable {
     var id: String { rawValue }
 
     static var availableCases: [Self] {
-        #if canImport(ScreenCaptureKit)
-        if #available(iOS 27, *) { return allCases }
-        #endif
         return [.microphone, .appAudio]
     }
 

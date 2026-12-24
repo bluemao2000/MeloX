@@ -1,5 +1,5 @@
 import Foundation
-import Observation
+import Combine
 
 enum LyricsNotificationSupplementaryContent:
     String,
@@ -37,8 +37,7 @@ enum LyricsNotificationSupplementaryContent:
 }
 
 @MainActor
-@Observable
-final class LyricsNotificationPreferences {
+final class LyricsNotificationPreferences : ObservableObject {
     static let defaultIsEnabled = false
     static var defaultTitleFormat: String {
         L10n.string("ui.lyrics.format.token.title")
@@ -76,19 +75,19 @@ final class LyricsNotificationPreferences {
             "lyricsNotifications.removesWhenPaused"
     }
 
-    var isEnabled: Bool {
+    @Published var isEnabled: Bool {
         didSet {
             defaults.set(isEnabled, forKey: Key.isEnabled)
         }
     }
 
-    var titleFormat: String {
+    @Published var titleFormat: String {
         didSet {
             defaults.set(titleFormat, forKey: Key.titleFormat)
         }
     }
 
-    var showsSubtitle: Bool {
+    @Published var showsSubtitle: Bool {
         didSet {
             defaults.set(
                 showsSubtitle,
@@ -97,13 +96,13 @@ final class LyricsNotificationPreferences {
         }
     }
 
-    var subtitleFormat: String {
+    @Published var subtitleFormat: String {
         didSet {
             defaults.set(subtitleFormat, forKey: Key.subtitleFormat)
         }
     }
 
-    var showsArtwork: Bool {
+    @Published var showsArtwork: Bool {
         didSet {
             defaults.set(
                 showsArtwork,
@@ -112,7 +111,7 @@ final class LyricsNotificationPreferences {
         }
     }
 
-    var supplementaryContent:
+    @Published var supplementaryContent:
         LyricsNotificationSupplementaryContent
     {
         didSet {
@@ -123,7 +122,7 @@ final class LyricsNotificationPreferences {
         }
     }
 
-    var showsTrackInfoWhenLyricsUnavailable: Bool {
+    @Published var showsTrackInfoWhenLyricsUnavailable: Bool {
         didSet {
             defaults.set(
                 showsTrackInfoWhenLyricsUnavailable,
@@ -132,7 +131,7 @@ final class LyricsNotificationPreferences {
         }
     }
 
-    var showsInForeground: Bool {
+    @Published var showsInForeground: Bool {
         didSet {
             defaults.set(
                 showsInForeground,
@@ -141,7 +140,7 @@ final class LyricsNotificationPreferences {
         }
     }
 
-    var showsInBackground: Bool {
+    @Published var showsInBackground: Bool {
         didSet {
             defaults.set(
                 showsInBackground,
@@ -150,7 +149,7 @@ final class LyricsNotificationPreferences {
         }
     }
 
-    var removesWhenPaused: Bool {
+    @Published var removesWhenPaused: Bool {
         didSet {
             defaults.set(
                 removesWhenPaused,
@@ -159,7 +158,7 @@ final class LyricsNotificationPreferences {
         }
     }
 
-    @ObservationIgnored
+
     private let defaults: UserDefaults
 
     init(defaults: UserDefaults = .standard) {

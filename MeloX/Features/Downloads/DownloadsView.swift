@@ -1,14 +1,13 @@
 import SwiftUI
 
 struct DownloadsView: View {
-    @Environment(DownloadStore.self) private var downloads
-    @Environment(PlayerStore.self) private var player
-    @Environment(AppSettings.self) private var settings
+    @EnvironmentObject private var downloads: DownloadStore
+    @EnvironmentObject private var player: PlayerStore
+    @EnvironmentObject private var settings: AppSettings
 
     @State private var showsClearConfirmation = false
 
     var body: some View {
-        @Bindable var settings = settings
 
         List {
             Section {
@@ -139,7 +138,7 @@ struct DownloadsView: View {
         .listStyle(.insetGrouped)
         .navigationTitle("ui.downloads.title")
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
+            ToolbarItem(placement: .navigationBarTrailing) {
                 Button("ui.downloads.delete_all", role: .destructive) {
                     showsClearConfirmation = true
                 }

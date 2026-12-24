@@ -310,9 +310,3 @@ struct LegalDocumentView: View {
         }
     }
 }
-
-#Preview {
-    NavigationStack {
-        ProjectLicensesView()
-    }
-}

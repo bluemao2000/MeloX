@@ -38,48 +38,48 @@ struct LyricRubyText: View {
     private func romanizationView(
         for row: LyricRubyRow
     ) -> some View {
-        row.romanizationText
-            .font(
-                .system(
-                    size: romanizationFontSize,
-                    weight: fontWeight.swiftUIWeight
-                )
+        let baseColor = primaryColor.opacity(
+            appliesTimingEffects && row.hasTimedContent
+                ? romanizationOpacity
+                : staticRomanizationOpacity
+        )
+        let renderer = LyricRomanizationTextRenderer(
+            playbackTime: playbackTime,
+            unplayedOpacity:
+                rendererStyle.unplayedOpacity,
+            focusOpacityEndpoints:
+                rendererStyle.focusOpacityEndpoints,
+            revealFeatherWidth:
+                rendererStyle
+                    .lineProgressionGradientFeather,
+            lineFinishProgressAnimationDuration:
+                rendererStyle
+                    .lineFinishProgressAnimationDuration,
+            trailingVisualOverflow:
+                row.romanizationTrailingVisualOverflow,
+            appliesTimingEffects:
+                appliesTimingEffects
+                    && row.hasTimedContent,
+            timingEffectsStrength:
+                timingEffectsStrength
+        )
+        return Text(
+            renderer.styledText(
+                row.romanizationText.content,
+                baseColor: baseColor
             )
-            .foregroundStyle(
-                primaryColor.opacity(
-                    appliesTimingEffects && row.hasTimedContent
-                        ? romanizationOpacity
-                        : staticRomanizationOpacity
-                )
+        )
+        .font(
+            .system(
+                size: romanizationFontSize,
+                weight: fontWeight.swiftUIWeight
             )
-            .multilineTextAlignment(.leading)
-            .fixedSize()
-            .textRenderer(
-                LyricRomanizationTextRenderer(
-                    playbackTime: playbackTime,
-                    unplayedOpacity:
-                        rendererStyle.unplayedOpacity,
-                    focusOpacityEndpoints:
-                        rendererStyle.focusOpacityEndpoints,
-                    revealFeatherWidth:
-                        rendererStyle
-                            .lineProgressionGradientFeather,
-                    lineFinishProgressAnimationDuration:
-                        rendererStyle
-                            .lineFinishProgressAnimationDuration,
-                    trailingVisualOverflow:
-                        row.romanizationTrailingVisualOverflow,
-                    appliesTimingEffects:
-                        appliesTimingEffects
-                            && row.hasTimedContent,
-                    timingEffectsStrength:
-                        timingEffectsStrength
-                )
-            )
-            .transaction { $0.animation = nil }
-            // TextRenderer moves runs after layout. Include that extra width
-            // before aligning the pronunciation to the singer's edge.
-            .padding(.trailing, row.romanizationTrailingVisualOverflow)
-            .frame(width: row.width, alignment: alignment.frameAlignment)
+        )
+        .foregroundStyle(baseColor)
+        .multilineTextAlignment(.leading)
+        .fixedSize()
+        .transaction { $0.animation = nil }
+        .padding(.trailing, row.romanizationTrailingVisualOverflow)
+        .frame(width: row.width, alignment: alignment.frameAlignment)
     }
 }

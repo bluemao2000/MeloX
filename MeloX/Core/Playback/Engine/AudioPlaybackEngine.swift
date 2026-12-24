@@ -314,7 +314,9 @@ final class AudioPlaybackEngine {
             ] as? Bool ?? false
             onInterruptionBegan?(
                 AudioSessionInterruptionBegan(
-                    routeDisconnected: reason == .routeDisconnected,
+                    // .routeDisconnected is an iOS 17 case (rawValue 4);
+                    // compare the raw value so iOS 16 still detects it.
+                    routeDisconnected: rawReason == 4,
                     wasSuspended: wasSuspended,
                     reason: reason
                 )

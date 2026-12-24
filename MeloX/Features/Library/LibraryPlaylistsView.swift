@@ -3,8 +3,8 @@ import SwiftUI
 struct LibraryPlaylistsView: View {
     let searchQuery: String
 
-    @Environment(NeteaseAPI.self) private var api
-    @Environment(LibraryStore.self) private var library
+    @EnvironmentObject private var api: NeteaseAPI
+    @EnvironmentObject private var library: LibraryStore
 
     @State private var showsCreation = false
     @State private var showsOrder = false
@@ -88,7 +88,7 @@ struct LibraryPlaylistsView: View {
         }
 
         .toolbar {
-            ToolbarItemGroup(placement: .topBarTrailing) {
+            ToolbarItemGroup(placement: .navigationBarTrailing) {
                 if library.favoritePlaylists.count > 1, !isSearching {
                     Button("ui.playlists.order.library", systemImage: "arrow.up.arrow.down") { showsOrder = true }
                 }

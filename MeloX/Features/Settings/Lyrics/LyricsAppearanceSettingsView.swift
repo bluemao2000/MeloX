@@ -2,12 +2,11 @@ import SwiftUI
 
 struct LyricsAppearanceSettingsView: View {
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
-    @Environment(AppSettings.self) private var settings
+    @EnvironmentObject private var settings: AppSettings
 
     var body: some View {
-        @Bindable var settings = settings
-        @Bindable var appleMusicLyrics = settings.appleMusicLyrics
-        @Bindable var interlude = settings.lyricsInterlude
+        let appleMusicLyrics = settings.appleMusicLyrics
+        let interlude = settings.lyricsInterlude
 
         Form {
             Section {
@@ -30,18 +29,9 @@ struct LyricsAppearanceSettingsView: View {
                 }
 
                 if settings.lyricsStyle == .appleMusic {
-                    Toggle(isOn: $settings.usesMelismaRenderer) {
-                        VStack(alignment: .leading, spacing: 3) {
-                            Text(verbatim: "MelismaKit")
-                            Text("ui.settings.lyrics.appearance.melisma.description")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                    }
                     Picker(
                         "ui.settings.lyrics.appearance.motion_preset",
-                        selection: $appleMusicLyrics.motionPreset
+                        selection: $settings.appleMusicLyrics.motionPreset
                     ) {
                         ForEach(AppleMusicLyricsMotionPreset.allCases) {
                             preset in
@@ -94,7 +84,7 @@ struct LyricsAppearanceSettingsView: View {
                 Section {
                     Picker(
                         "ui.settings.lyrics.appearance.intro_interlude",
-                        selection: $interlude.mode
+                        selection: $settings.lyricsInterlude.mode
                     ) {
                         ForEach(
                             LyricsInterludePresentationMode.allCases
@@ -107,7 +97,7 @@ struct LyricsAppearanceSettingsView: View {
                         valueSlider(
                             title: L10n.string("ui.settings.lyrics.appearance.minimum_lrc_gap"),
                             value:
-                                $interlude
+                                $settings.lyricsInterlude
                                     .minimumInferredGapDuration,
                             range:
                                 LyricsInterludePreferences

@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct NowPlayingBackground: View {
-    @Environment(AppSettings.self) private var settings
+    @EnvironmentObject private var settings: AppSettings
     @Environment(\.accessibilityReduceMotion)
     private var accessibilityReduceMotion
     @Environment(\.displayScale) private var displayScale

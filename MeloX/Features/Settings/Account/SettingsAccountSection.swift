@@ -7,8 +7,8 @@ private enum SettingsAccountSheet: String, Identifiable {
 }
 
 struct SettingsAccountSection: View {
-    @Environment(AppSettings.self) private var settings
-    @Environment(LibraryStore.self) private var library
+    @EnvironmentObject private var settings: AppSettings
+    @EnvironmentObject private var library: LibraryStore
 
     @State private var presentedSheet: SettingsAccountSheet?
     @State private var showsLogoutConfirmation = false

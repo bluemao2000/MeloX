@@ -1,68 +1,67 @@
 import Foundation
-import Observation
+import Combine
 
 @MainActor
-@Observable
-final class LibraryStore {
-    private(set) var profile: AccountProfile?
-    private(set) var accountDetail: AccountDetail?
-    private(set) var favoriteSongs: [Song] = []
-    private(set) var favoritePlaylists: [Playlist] = []
-    private(set) var favoriteAlbums: [Album] = []
-    private(set) var favoriteArtists: [Artist] = []
-    private(set) var subscribedPodcasts: [Podcast] = []
-    private(set) var recentSongs: [Song] = []
-    private(set) var likedPlaylistID: Int?
-    private(set) var favoriteSongTotalCount = 0
-    private(set) var favoriteSongsNextOffset = 0
-    private(set) var isLoadingMoreFavoriteSongs = false
-    private(set) var favoriteSongsLoadMoreError: String?
-    private(set) var subscribedPodcastTotalCount = 0
-    private(set) var subscribedPodcastsNextOffset = 0
-    private(set) var hasMoreSubscribedPodcasts = false
-    private(set) var isLoadingMoreSubscribedPodcasts = false
-    private(set) var subscribedPodcastsLoadMoreError: String?
-    private(set) var phase: LoadingPhase = .loaded
-    private(set) var errorMessage: String?
+final class LibraryStore : ObservableObject {
+    @Published private(set) var profile: AccountProfile?
+    @Published private(set) var accountDetail: AccountDetail?
+    @Published private(set) var favoriteSongs: [Song] = []
+    @Published private(set) var favoritePlaylists: [Playlist] = []
+    @Published private(set) var favoriteAlbums: [Album] = []
+    @Published private(set) var favoriteArtists: [Artist] = []
+    @Published private(set) var subscribedPodcasts: [Podcast] = []
+    @Published private(set) var recentSongs: [Song] = []
+    @Published private(set) var likedPlaylistID: Int?
+    @Published private(set) var favoriteSongTotalCount = 0
+    @Published private(set) var favoriteSongsNextOffset = 0
+    @Published private(set) var isLoadingMoreFavoriteSongs = false
+    @Published private(set) var favoriteSongsLoadMoreError: String?
+    @Published private(set) var subscribedPodcastTotalCount = 0
+    @Published private(set) var subscribedPodcastsNextOffset = 0
+    @Published private(set) var hasMoreSubscribedPodcasts = false
+    @Published private(set) var isLoadingMoreSubscribedPodcasts = false
+    @Published private(set) var subscribedPodcastsLoadMoreError: String?
+    @Published private(set) var phase: LoadingPhase = .loaded
+    @Published private(set) var errorMessage: String?
 
-    @ObservationIgnored
+
     private let api: NeteaseAPI
 
-    @ObservationIgnored
+
     private let settings: AppSettings
 
-    @ObservationIgnored
+
     private var loadedCookie: String?
 
-    @ObservationIgnored
+
     private var lastSuccessfulRefresh: Date?
 
-    @ObservationIgnored
+
     private var refreshingCookie: String?
 
-    @ObservationIgnored
+
     private var favoriteSongIDs: [Int] = []
 
-    private var favoriteSongIDSet: Set<Int> = []
-    private var favoriteStatusCookie: String?
-    @ObservationIgnored private var favoriteWrites: [Int: SongFavoriteWrite] = [:]
+    @Published private var favoriteSongIDSet: Set<Int> = []
+    @Published private var favoriteStatusCookie: String?
+    private var favoriteWrites: [Int: SongFavoriteWrite] = [:]
 
-    @ObservationIgnored
+
     private let favoriteSongPageSize = 100
 
-    @ObservationIgnored
+
     private var favoriteSongPageLoadTask: Task<Void, Never>?
 
-    @ObservationIgnored
+
     private var favoriteSongPageLoadID: UUID?
 
-    @ObservationIgnored
+
     private let subscribedPodcastPageSize = 50
 
-    @ObservationIgnored
+
     private var subscribedPodcastPageLoadTask: Task<Void, Never>?
 
-    @ObservationIgnored
+
     private var subscribedPodcastPageLoadID: UUID?
 
     init(api: NeteaseAPI, settings: AppSettings) {
@@ -669,7 +668,7 @@ final class LibraryStore {
         }
     }
 
-    @ObservationIgnored var isSavingPlaylistOrder = false
+    var isSavingPlaylistOrder = false
 
     var playlistOrderUserID: Int? {
         guard isLoggedIn, loadedCookie == settings.cookie.trimmingCharacters(in: .whitespacesAndNewlines) else { return nil }

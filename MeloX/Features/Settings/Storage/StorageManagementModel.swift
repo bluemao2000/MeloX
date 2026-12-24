@@ -1,16 +1,15 @@
 import Foundation
-import Observation
+import Combine
 
 @MainActor
-@Observable
-final class StorageManagementModel {
-    private(set) var usage = ManagedStorageUsage.empty
-    private(set) var hasLoadedUsage = false
-    private(set) var isRefreshing = false
-    private(set) var activeOperation: StorageCleanupAction?
-    var confirmation: StorageCleanupAction?
-    private(set) var operationMessage: String?
-    var errorMessage: String?
+final class StorageManagementModel : ObservableObject {
+    @Published private(set) var usage = ManagedStorageUsage.empty
+    @Published private(set) var hasLoadedUsage = false
+    @Published private(set) var isRefreshing = false
+    @Published private(set) var activeOperation: StorageCleanupAction?
+    @Published var confirmation: StorageCleanupAction?
+    @Published private(set) var operationMessage: String?
+    @Published var errorMessage: String?
 
     var isBusy: Bool {
         activeOperation != nil

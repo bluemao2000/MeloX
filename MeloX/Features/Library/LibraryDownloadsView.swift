@@ -3,8 +3,8 @@ import SwiftUI
 struct LibraryDownloadsView: View {
     let searchQuery: String
 
-    @Environment(DownloadStore.self) private var downloads
-    @Environment(PlayerStore.self) private var player
+    @EnvironmentObject private var downloads: DownloadStore
+    @EnvironmentObject private var player: PlayerStore
 
     var body: some View {
         List {

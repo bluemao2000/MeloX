@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct TabLayoutSettingsView: View {
-    @Environment(AppSettings.self) private var settings
+    @EnvironmentObject private var settings: AppSettings
     @State private var showsResetConfirmation = false
 
     var body: some View {
@@ -37,7 +37,7 @@ struct TabLayoutSettingsView: View {
 }
 
 private struct NavigationPageList: View {
-    @Environment(AppSettings.self) private var settings
+    @EnvironmentObject private var settings: AppSettings
     let placement: AppPagePlacement
 
     var body: some View {

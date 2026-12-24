@@ -1,10 +1,10 @@
 import SwiftUI
 
 struct HomeRecommendedView: View {
-    @Environment(NeteaseAPI.self) private var api
-    @Environment(PlayerStore.self) private var player
-    @Environment(LibraryStore.self) private var library
-    @Environment(AppSettings.self) private var settings
+    @EnvironmentObject private var api: NeteaseAPI
+    @EnvironmentObject private var player: PlayerStore
+    @EnvironmentObject private var library: LibraryStore
+    @EnvironmentObject private var settings: AppSettings
     @Environment(\.openMusicRoute) private var openMusicRoute
 
     @State private var payload: HomePagePayload?

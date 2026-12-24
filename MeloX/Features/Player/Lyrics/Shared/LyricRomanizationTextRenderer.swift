@@ -1,8 +1,15 @@
 import SwiftUI
 
-/// Draws pronunciation as a lightweight karaoke reveal. Ruby text deliberately
-/// omits blur, glow, lift, and scale so only the gray-to-white sweep animates.
-struct LyricRomanizationTextRenderer: TextRenderer {
+/// Pronunciation karaoke reveal, iOS 16 edition.
+///
+/// Formerly a `TextRenderer` (iOS 18); now it bakes per-run foreground
+/// colors into the romanization `AttributedString` the same way
+/// `LyricGlowTextRenderer.styledText` does for the primary lyric. Ruby
+/// text deliberately omits blur, glow, lift, and scale so only the
+/// gray-to-white sweep animates. Horizontal ruby placement offsets are
+/// dropped (no per-run drawing hooks on iOS 16), so transliteration
+/// tokens flow at their natural widths.
+struct LyricRomanizationTextRenderer {
     var playbackTime: TimeInterval
     let unplayedOpacity: Double
     let focusOpacityEndpoints: LyricFocusOpacityEndpoints?
@@ -25,6 +32,8 @@ struct LyricRomanizationTextRenderer: TextRenderer {
         }
     }
 
+    /// Retained for source compatibility; the attributed-string renderer
+    /// needs no extra display padding.
     var displayPadding: EdgeInsets {
         EdgeInsets(
             top: 0,
@@ -34,147 +43,47 @@ struct LyricRomanizationTextRenderer: TextRenderer {
         )
     }
 
-    func draw(
-        layout: Text.Layout,
-        in context: inout GraphicsContext
-    ) {
+    func styledText(
+        _ content: AttributedString,
+        baseColor: Color
+    ) -> AttributedString {
+        var result = content
         let effectsStrength = effectiveTimingEffectsStrength
-        for line in layout {
-            for run in line {
-                let horizontalOffset =
-                    run[LyricRubyPlacementTextAttribute.self]?
-                        .horizontalOffset ?? 0
-                var runContext = context
-                if horizontalOffset != 0 {
-                    runContext.translateBy(
-                        x: horizontalOffset,
-                        y: 0
-                    )
-                }
-
-                guard effectsStrength > 0 else {
-                    runContext.draw(run, options: .disablesSubpixelQuantization)
-                    continue
-                }
-
-                guard let timing = run[LyricTimingTextAttribute.self],
-                      !timing.isWhitespace else {
-                    drawUnplayed(
-                        run,
-                        effectsStrength: effectsStrength,
-                        in: &runContext
-                    )
-                    continue
-                }
+        let runs = Array(content.runs)
+        for run in runs {
+            let opacity: Double
+            if effectsStrength <= 0 {
+                opacity = 1
+            } else if let timing = run[LyricTimingAttributeKey.self],
+                      !timing.isWhitespace {
                 let progress = playedProgress(for: timing)
-                if progress >= 1 {
-                    runContext.draw(run, options: .disablesSubpixelQuantization)
-                    continue
-                }
-                drawUnplayed(
-                    run,
-                    effectsStrength: effectsStrength,
-                    in: &runContext
+                let unplayed = unplayedOpacity(
+                    effectsStrength: effectsStrength
                 )
-                drawPlayed(
-                    run,
-                    progress: progress,
-                    in: &runContext
+                opacity = unplayed + (1 - unplayed) * progress
+            } else {
+                opacity = unplayedOpacity(
+                    effectsStrength: effectsStrength
                 )
             }
+            result[run.range].foregroundColor =
+                baseColor.opacity(min(max(opacity, 0), 1))
         }
+        return result
     }
 
-    private func drawUnplayed(
-        _ run: Text.Layout.Run,
-        effectsStrength: Double,
-        in context: inout GraphicsContext
-    ) {
-        var unplayedContext = context
+    private func unplayedOpacity(effectsStrength: Double) -> Double {
         if let focusOpacityEndpoints {
-            unplayedContext.opacity =
-                focusOpacityEndpoints.relativeUpcomingOpacity(
-                    at: effectsStrength
-                )
-        } else {
-            let normalizedUnplayedOpacity = min(
-                max(unplayedOpacity, 0),
-                1
+            return focusOpacityEndpoints.relativeUpcomingOpacity(
+                at: effectsStrength
             )
-            unplayedContext.opacity =
-                1
-                - (1 - normalizedUnplayedOpacity) * effectsStrength
         }
-        unplayedContext.draw(run, options: .disablesSubpixelQuantization)
-    }
-
-    private func drawPlayed(
-        _ run: Text.Layout.Run,
-        progress: Double,
-        in context: inout GraphicsContext
-    ) {
-        guard progress > 0 else { return }
-        guard progress < 1 else {
-            context.draw(run, options: .disablesSubpixelQuantization)
-            return
-        }
-
-        let bounds = run.typographicBounds.rect
-        guard bounds.width > 0, bounds.height > 0 else {
-            return
-        }
-
-        let featherWidth = max(
-            revealFeatherWidth
-                ?? bounds.width * Metrics.gradientWidth,
-            Metrics.minimumFeatherWidth
+        let normalizedUnplayedOpacity = min(
+            max(unplayedOpacity, 0),
+            1
         )
-        let frontX: CGFloat
-        if run.layoutDirection == .rightToLeft {
-            frontX = bounds.maxX + featherWidth
-                - (bounds.width + featherWidth) * CGFloat(progress)
-        } else {
-            frontX = bounds.minX - featherWidth
-                + (bounds.width + featherWidth) * CGFloat(progress)
-        }
-        let startPoint: CGPoint
-        let endPoint: CGPoint
-        let gradient: Gradient
-
-        if run.layoutDirection == .rightToLeft {
-            startPoint = CGPoint(
-                x: frontX - featherWidth,
-                y: bounds.midY
-            )
-            endPoint = CGPoint(
-                x: frontX,
-                y: bounds.midY
-            )
-            gradient = Gradient(colors: [.clear, .white])
-        } else {
-            startPoint = CGPoint(
-                x: frontX,
-                y: bounds.midY
-            )
-            endPoint = CGPoint(
-                x: frontX + featherWidth,
-                y: bounds.midY
-            )
-            gradient = Gradient(colors: [.white, .clear])
-        }
-
-        var playedContext = context
-        playedContext.clipToLayer { maskContext in
-            maskContext.fill(
-                Path(bounds),
-                with: .linearGradient(
-                    gradient,
-                    startPoint: startPoint,
-                    endPoint: endPoint
-                )
-            )
-        }
-        playedContext.draw(run, options: .disablesSubpixelQuantization)
+        return 1
+            - (1 - normalizedUnplayedOpacity) * effectsStrength
     }
 
     private func playedProgress(
@@ -195,12 +104,5 @@ struct LyricRomanizationTextRenderer: TextRenderer {
     private var effectiveTimingEffectsStrength: Double {
         guard appliesTimingEffects else { return 0 }
         return min(max(timingEffectsStrength, 0), 1)
-    }
-}
-
-private extension LyricRomanizationTextRenderer {
-    enum Metrics {
-        static let gradientWidth: CGFloat = 0.7
-        static let minimumFeatherWidth: CGFloat = 2
     }
 }

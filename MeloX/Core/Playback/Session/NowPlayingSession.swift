@@ -118,10 +118,17 @@ final class NowPlayingSession {
         if let podcast = song.podcastMetadata {
             nowPlayingInfo[MPMediaItemPropertyPodcastTitle] =
                 podcast.radioName
-            nowPlayingInfo[MPNowPlayingInfoCollectionIdentifier] =
-                "netease:djradio:\(podcast.radioID)"
-        } else if let albumID = song.album?.id {
-            nowPlayingInfo[MPNowPlayingInfoCollectionIdentifier] = "netease:album:\(albumID)"
+        }
+        // MPNowPlayingInfoCollectionIdentifier ships with the iOS 26
+        // animated-artwork keys; keep it behind the same guard.
+        if #available(iOS 26.0, *) {
+            if let podcast = song.podcastMetadata {
+                nowPlayingInfo[MPNowPlayingInfoCollectionIdentifier] =
+                    "netease:djradio:\(podcast.radioID)"
+            } else if let albumID = song.album?.id {
+                nowPlayingInfo[MPNowPlayingInfoCollectionIdentifier] =
+                    "netease:album:\(albumID)"
+            }
         }
         nowPlayingCenter.nowPlayingInfo = nowPlayingInfo
         if artworkChanged {

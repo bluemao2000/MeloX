@@ -1,9 +1,8 @@
 import Foundation
-import Observation
+import Combine
 
 @MainActor
-@Observable
-final class FloatingLyricsPreferences {
+final class FloatingLyricsPreferences : ObservableObject {
     static let fontScaleRange = 0.75...1.35
     static let defaultFontScale = 1.0
 
@@ -16,39 +15,39 @@ final class FloatingLyricsPreferences {
         static let fontScale = "floatingLyrics.fontScale"
     }
 
-    var showsPlayerButton: Bool {
+    @Published var showsPlayerButton: Bool {
         didSet { defaults.set(showsPlayerButton, forKey: Key.showsPlayerButton) }
     }
 
-    var movesAirPlay: Bool {
+    @Published var movesAirPlay: Bool {
         didSet { defaults.set(movesAirPlay, forKey: Key.movesAirPlay) }
     }
 
-    var usesAirPlaySlot: Bool { !showsPlayerButton && movesAirPlay }
+    @Published var usesAirPlaySlot: Bool { !showsPlayerButton && movesAirPlay }
 
-    var showsTranslation: Bool {
+    @Published var showsTranslation: Bool {
         didSet {
             defaults.set(showsTranslation, forKey: Key.showsTranslation)
         }
     }
 
-    var showsNextLine: Bool {
+    @Published var showsNextLine: Bool {
         didSet {
             defaults.set(showsNextLine, forKey: Key.showsNextLine)
         }
     }
 
-    var backgroundOpacity: Double {
+    @Published var backgroundOpacity: Double {
         didSet { defaults.set(backgroundOpacity, forKey: Key.backgroundOpacity) }
     }
 
-    var fontScale: Double {
+    @Published var fontScale: Double {
         didSet {
             defaults.set(fontScale, forKey: Key.fontScale)
         }
     }
 
-    @ObservationIgnored
+
     private let defaults: UserDefaults
 
     init(defaults: UserDefaults = .standard) {

@@ -11,6 +11,7 @@ extension View {
         contentMargins(.vertical, height, for: .scrollContent)
             .padding(.vertical, -height)
             .coordinateSpace(name: LyricViewport.visible)
-            .contentShape(.interaction, Rectangle())
+            // `.contentShape(.interaction, ...)` is iOS 17.
+            .contentShape(Rectangle())
     }
 }

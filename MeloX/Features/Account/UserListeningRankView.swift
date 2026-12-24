@@ -3,9 +3,9 @@ import SwiftUI
 struct UserListeningRankView: View {
     let userID: Int
 
-    @Environment(NeteaseAPI.self) private var api
-    @Environment(AppSettings.self) private var settings
-    @Environment(PlayerStore.self) private var player
+    @EnvironmentObject private var api: NeteaseAPI
+    @EnvironmentObject private var settings: AppSettings
+    @EnvironmentObject private var player: PlayerStore
 
     @State private var selectedPeriod = UserPlayRecordPeriod.week
     @State private var recordsByPeriod:
@@ -35,7 +35,7 @@ struct UserListeningRankView: View {
             await load(period: selectedPeriod)
         }
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
+            ToolbarItem(placement: .navigationBarTrailing) {
                 Button {
                     Task {
                         await load(period: selectedPeriod, force: true)

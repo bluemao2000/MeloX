@@ -51,7 +51,7 @@ private struct NeteaseTimelineShareView: View {
     let resource: NeteaseShareResource
 
     @Environment(\.dismiss) private var dismiss
-    @Environment(NeteaseAPI.self) private var api
+    @EnvironmentObject private var api: NeteaseAPI
 
     @State private var message = ""
     @State private var isSending = false

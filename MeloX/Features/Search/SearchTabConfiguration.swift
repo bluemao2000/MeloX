@@ -1,19 +1,18 @@
 import SwiftUI
 
 @MainActor
-@Observable
-final class SearchTabState {
-    var query = ""
-    var sourceID = ""
-    var scope: SearchKind = .songs
-    var suggestions: [String] = []
-    var isPresented = false
+final class SearchTabState : ObservableObject {
+    @Published var query = ""
+    @Published var sourceID = ""
+    @Published var scope: SearchKind = .songs
+    @Published var suggestions: [String] = []
+    @Published var isPresented = false
 }
 
 struct SearchTabConfiguration: ViewModifier {
     @Environment(\.musicUsesSidebar) private var usesTabletNavigation
-    @Environment(AppSettings.self) private var settings
-    @Bindable var search: SearchTabState
+    @EnvironmentObject private var settings: AppSettings
+    @ObservedObject var search: SearchTabState
 
     func body(content: Content) -> some View {
         content

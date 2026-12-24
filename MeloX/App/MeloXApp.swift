@@ -5,20 +5,20 @@ import SwiftUI
 struct MeloXApp: App {
     @Environment(\.scenePhase) private var scenePhase
 
-    @State private var settings: AppSettings
-    @State private var api: NeteaseAPI
-    @State private var library: LibraryStore
-    @State private var cloud: CloudMusicStore
-    @State private var downloads: DownloadStore
-    @State private var player: PlayerStore
+    @StateObject private var settings: AppSettings
+    @StateObject private var api: NeteaseAPI
+    @StateObject private var library: LibraryStore
+    @StateObject private var cloud: CloudMusicStore
+    @StateObject private var downloads: DownloadStore
+    @StateObject private var player: PlayerStore
     @State private var phoneWatchSync: PhoneWatchSyncService
-    @State private var listenTogether: ListenTogetherStore
-    @State private var lyrics: LyricsStore
-    @State private var floatingLyrics: FloatingLyricsController
-    @State private var lyricsNotifications:
+    @StateObject private var listenTogether: ListenTogetherStore
+    @StateObject private var lyrics: LyricsStore
+    @StateObject private var floatingLyrics: FloatingLyricsController
+    @StateObject private var lyricsNotifications:
         LyricsNotificationController
-    @State private var screenAwakeCoordinator: ScreenAwakeCoordinator
-    @State private var releaseNotes: AppReleaseNotesStore
+    @StateObject private var screenAwakeCoordinator: ScreenAwakeCoordinator
+    @StateObject private var releaseNotes: AppReleaseNotesStore
     @State private var isLowPowerModeEnabled = ProcessInfo.processInfo.isLowPowerModeEnabled
 
     init() {
@@ -69,38 +69,38 @@ struct MeloXApp: App {
             settings: settings,
             lyricsStore: lyrics
         )
-        _settings = State(initialValue: settings)
-        _api = State(initialValue: api)
-        _library = State(initialValue: library)
-        _cloud = State(initialValue: cloud)
-        _downloads = State(initialValue: downloads)
-        _player = State(initialValue: player)
+        _settings = StateObject(initialValue: settings)
+        _api = StateObject(initialValue: api)
+        _library = StateObject(initialValue: library)
+        _cloud = StateObject(initialValue: cloud)
+        _downloads = StateObject(initialValue: downloads)
+        _player = StateObject(initialValue: player)
         _phoneWatchSync = State(initialValue: phoneWatchSync)
-        _listenTogether = State(initialValue: listenTogether)
-        _lyrics = State(initialValue: lyrics)
-        _floatingLyrics = State(initialValue: floatingLyrics)
-        _lyricsNotifications = State(
+        _listenTogether = StateObject(initialValue: listenTogether)
+        _lyrics = StateObject(initialValue: lyrics)
+        _floatingLyrics = StateObject(initialValue: floatingLyrics)
+        _lyricsNotifications = StateObject(
             initialValue: lyricsNotifications
         )
-        _screenAwakeCoordinator = State(initialValue: ScreenAwakeCoordinator())
-        _releaseNotes = State(initialValue: releaseNotes)
+        _screenAwakeCoordinator = StateObject(initialValue: ScreenAwakeCoordinator())
+        _releaseNotes = StateObject(initialValue: releaseNotes)
     }
 
     var body: some Scene {
         WindowGroup {
             ContentView(initialTab: settings.launchTab)
-                .environment(settings)
-                .environment(api)
-                .environment(library)
-                .environment(cloud)
-                .environment(downloads)
-                .environment(player)
-                .environment(listenTogether)
-                .environment(lyrics)
-                .environment(floatingLyrics)
-                .environment(lyricsNotifications)
-                .environment(screenAwakeCoordinator)
-                .environment(releaseNotes)
+                .environmentObject(settings)
+                .environmentObject(api)
+                .environmentObject(library)
+                .environmentObject(cloud)
+                .environmentObject(downloads)
+                .environmentObject(player)
+                .environmentObject(listenTogether)
+                .environmentObject(lyrics)
+                .environmentObject(floatingLyrics)
+                .environmentObject(lyricsNotifications)
+                .environmentObject(screenAwakeCoordinator)
+                .environmentObject(releaseNotes)
                 .environment(\.effectiveLyricsRefreshRate, effectiveLyricsRefreshRate)
                 .environment(\.locale, settings.appLanguage.locale)
                 .tint(.red)

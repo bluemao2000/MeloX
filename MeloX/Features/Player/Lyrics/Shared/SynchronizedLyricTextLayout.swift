@@ -4,9 +4,9 @@ import SwiftUI
 /// focus, and interaction values do not participate in this bounded cache.
 @MainActor
 struct SynchronizedLyricTextLayout {
-    let synchronizedText: Text
-    let pseudoSynchronizedText: Text
-    let layoutStableText: Text
+    let synchronizedText: LyricAttributedText
+    let pseudoSynchronizedText: LyricAttributedText
+    let layoutStableText: LyricAttributedText
     let hasPseudoSyllables: Bool
     let timedPlaybackRange: ClosedRange<TimeInterval>?
     let romanizationRows: [LyricRubyRow]

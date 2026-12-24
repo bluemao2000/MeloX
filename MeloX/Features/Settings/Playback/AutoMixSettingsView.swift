@@ -1,11 +1,11 @@
 import SwiftUI
 
 struct AutoMixSettingsView: View {
-    @Environment(AppSettings.self) private var settings
-    @Environment(PlayerStore.self) private var player
+    @EnvironmentObject private var settings: AppSettings
+    @EnvironmentObject private var player: PlayerStore
 
     var body: some View {
-        @Bindable var preferences = settings.autoMix
+        let preferences = settings.autoMix
 
         Form {
             Section {
@@ -17,7 +17,7 @@ struct AutoMixSettingsView: View {
                     )
                 )
 
-                Picker("ui.settings.automix.transition_mode", selection: $preferences.mode) {
+                Picker("ui.settings.automix.transition_mode", selection: $settings.autoMix.mode) {
                     ForEach(AutoMixMode.allCases) { mode in
                         Text(mode.title).tag(mode)
                     }
@@ -32,7 +32,7 @@ struct AutoMixSettingsView: View {
                 Section {
                     Picker(
                         "ui.settings.automix.transition_length",
-                        selection: $preferences.transitionBars
+                        selection: $settings.autoMix.transitionBars
                     ) {
                         ForEach(AutoMixTransitionBars.allCases) { bars in
                             Text(bars.title).tag(bars)
@@ -41,7 +41,7 @@ struct AutoMixSettingsView: View {
 
                     Picker(
                         "ui.settings.automix.previous_end_position",
-                        selection: $preferences.tailCutBars
+                        selection: $settings.autoMix.tailCutBars
                     ) {
                         ForEach(AutoMixTailCutBars.allCases) {
                             timing in
@@ -51,14 +51,14 @@ struct AutoMixSettingsView: View {
 
                     Toggle(
                         "ui.settings.automix.match_tempo",
-                        isOn: $preferences.tempoMatchingEnabled
+                        isOn: $settings.autoMix.tempoMatchingEnabled
                     )
 
                     if preferences.tempoMatchingEnabled {
                         valueSlider(
                             title: L10n.string("ui.settings.automix.maximum_tempo_adjustment"),
                             value:
-                                $preferences
+                                $settings.autoMix
                                     .maximumTempoAdjustmentPercent,
                             range:
                                 AutoMixPreferences
@@ -75,12 +75,12 @@ struct AutoMixSettingsView: View {
 
                     Toggle(
                         "ui.settings.automix.skip_quiet_opening",
-                        isOn: $preferences.skipsQuietOpening
+                        isOn: $settings.autoMix.skipsQuietOpening
                     )
 
                     valueSlider(
                         title: L10n.string("ui.settings.automix.minimum_confidence"),
-                        value: $preferences.minimumAnalysisConfidence,
+                        value: $settings.autoMix.minimumAnalysisConfidence,
                         range:
                             AutoMixPreferences
                                 .minimumAnalysisConfidenceRange,
@@ -91,7 +91,7 @@ struct AutoMixSettingsView: View {
 
                     Toggle(
                         "ui.settings.automix.analyze_streaming",
-                        isOn: $preferences.analyzesStreamingTracks
+                        isOn: $settings.autoMix.analyzesStreamingTracks
                     )
                 } header: {
                     Text("ui.settings.automix.section.smart_analysis")
@@ -107,7 +107,7 @@ struct AutoMixSettingsView: View {
                     || preferences.fallbackBehavior == .crossfade {
                     valueSlider(
                         title: L10n.string("ui.settings.automix.crossfade_duration"),
-                        value: $preferences.fixedDuration,
+                        value: $settings.autoMix.fixedDuration,
                         range: AutoMixPreferences.fixedDurationRange,
                         step: 0.5,
                         valueText:
@@ -117,13 +117,13 @@ struct AutoMixSettingsView: View {
 
                 valueSlider(
                     title: L10n.string("ui.settings.automix.preload_lead_time"),
-                    value: $preferences.preloadLeadTime,
+                    value: $settings.autoMix.preloadLeadTime,
                     range: AutoMixPreferences.preloadLeadTimeRange,
                     step: 5,
                     valueText: L10n.format("ui.common.seconds", Int(preferences.preloadLeadTime))
                 )
 
-                Picker("ui.settings.automix.fade_curve", selection: $preferences.fadeCurve) {
+                Picker("ui.settings.automix.fade_curve", selection: $settings.autoMix.fadeCurve) {
                     ForEach(AutoMixFadeCurve.allCases) { curve in
                         Text(curve.title).tag(curve)
                     }
@@ -143,7 +143,7 @@ struct AutoMixSettingsView: View {
                 Section {
                     Picker(
                         "ui.settings.automix.analysis_unavailable",
-                        selection: $preferences.fallbackBehavior
+                        selection: $settings.autoMix.fallbackBehavior
                     ) {
                         ForEach(AutoMixFallbackBehavior.allCases) {
                             behavior in

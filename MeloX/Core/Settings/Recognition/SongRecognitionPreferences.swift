@@ -1,5 +1,5 @@
 import Foundation
-import Observation
+import Combine
 
 enum SongRecognitionDuration: Int, CaseIterable, Identifiable {
     case quick = 3
@@ -45,24 +45,23 @@ enum SongRecognitionDuration: Int, CaseIterable, Identifiable {
 }
 
 @MainActor
-@Observable
-final class SongRecognitionPreferences {
+final class SongRecognitionPreferences : ObservableObject {
     private enum Key {
         static let duration = "songRecognition.duration"
         static let audioSource = "songRecognition.audioSource"
     }
 
-    var duration: SongRecognitionDuration {
+    @Published var duration: SongRecognitionDuration {
         didSet {
             defaults.set(duration.rawValue, forKey: Key.duration)
         }
     }
 
-    var audioSource: SongRecognitionAudioSource {
+    @Published var audioSource: SongRecognitionAudioSource {
         didSet { defaults.set(audioSource.rawValue, forKey: Key.audioSource) }
     }
 
-    @ObservationIgnored
+
     private let defaults: UserDefaults
 
     init(defaults: UserDefaults = .standard) {

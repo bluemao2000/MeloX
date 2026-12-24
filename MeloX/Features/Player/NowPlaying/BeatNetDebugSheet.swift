@@ -1,16 +1,15 @@
 import SwiftUI
 
 struct BeatNetDebugSheet: View {
-    @Environment(\.accessibilityDimFlashingLights)
-    private var accessibilityDimFlashingLights
+    private var accessibilityDimFlashingLights = false
     @Environment(\.accessibilityReduceMotion)
     private var accessibilityReduceMotion
     @Environment(\.dismiss) private var dismiss
     @Environment(\.isLuminanceReduced)
     private var isLuminanceReduced
     @Environment(\.scenePhase) private var scenePhase
-    @Environment(AppSettings.self) private var settings
-    @Environment(PlayerStore.self) private var player
+    @EnvironmentObject private var settings: AppSettings
+    @EnvironmentObject private var player: PlayerStore
 
     @State private var retryGeneration = 0
 

@@ -1,10 +1,10 @@
 import SwiftUI
 
 struct DailySongsView: View {
-    @Environment(NeteaseAPI.self) private var api
-    @Environment(AppSettings.self) private var settings
-    @Environment(PlayerStore.self) private var player
-    @Environment(LibraryStore.self) private var library
+    @EnvironmentObject private var api: NeteaseAPI
+    @EnvironmentObject private var settings: AppSettings
+    @EnvironmentObject private var player: PlayerStore
+    @EnvironmentObject private var library: LibraryStore
 
     @State private var songs: [Song] = []
     @State private var phase: LoadingPhase = .loading

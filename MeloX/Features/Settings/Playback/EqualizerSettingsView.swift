@@ -2,8 +2,8 @@ import SwiftUI
 
 struct EqualizerSettingsView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @Environment(AppSettings.self) private var settings
-    @Environment(PlayerStore.self) private var player
+    @EnvironmentObject private var settings: AppSettings
+    @EnvironmentObject private var player: PlayerStore
 
     @State private var selectedBand: AudioEqualizerBand = .khz1
 
@@ -73,7 +73,7 @@ struct EqualizerSettingsView: View {
         .navigationTitle("ui.settings.equalizer.title")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
+            ToolbarItem(placement: .navigationBarTrailing) {
                 Button("ui.common.restore_defaults") {
                     settings.equalizer.resetCurve()
                 }

@@ -2,8 +2,8 @@ import SwiftUI
 import UIKit
 
 struct ExploreView: View {
-    @Environment(NeteaseAPI.self) private var api
-    @Environment(AppSettings.self) private var settings
+    @EnvironmentObject private var api: NeteaseAPI
+    @EnvironmentObject private var settings: AppSettings
 
     var showsNavigationTitle = true
 

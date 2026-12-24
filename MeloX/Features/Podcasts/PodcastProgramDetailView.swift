@@ -3,7 +3,7 @@ import SwiftUI
 struct PodcastProgramDetailView: View {
     let program: PodcastProgram
 
-    @Environment(PlayerStore.self) private var player
+    @EnvironmentObject private var player: PlayerStore
 
     var body: some View {
         List {

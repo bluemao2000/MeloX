@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct TextPVStyleMenu: View {
-    @Environment(AppSettings.self) private var settings
+    @EnvironmentObject private var settings: AppSettings
 
     @Binding var page: NowPlayingPage
 

@@ -13,3 +13,49 @@ workflows:
           xcodebuild -version
           xcrun --sdk iphoneos --show-sdk-version
           swift --version
+
+  ios16:
+    name: MeloX iOS 16 unsigned IPA
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      xcode: latest
+    scripts:
+      - name: Print versions
+        script: |
+          sw_vers
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+          swift --version
+      - name: Build MeloX (unsigned, iOS 16)
+        script: |
+          set -o pipefail
+          mkdir -p build
+          xcodebuild \
+            -project MeloX.xcodeproj \
+            -scheme MeloX \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build 2>&1 | tee build/xcodebuild.log
+          echo "=== BUILD SUCCEEDED ==="
+      - name: Package unsigned IPA
+        script: |
+          APP_PATH="build/DerivedData/Build/Products/Release-iphoneos/MeloX.app"
+          echo "App path: $APP_PATH"
+          ls -la "$APP_PATH"
+          /usr/libexec/PlistBuddy -c "Print :MinimumOSVersion" "$APP_PATH/Info.plist" || true
+          /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP_PATH/Info.plist" || true
+          xcrun vtool -show-build "$APP_PATH/MeloX" || true
+          rm -rf Payload MeloX-iOS16-unsigned.ipa
+          mkdir Payload
+          cp -R "$APP_PATH" Payload/
+          zip -qry MeloX-iOS16-unsigned.ipa Payload
+          ls -lh MeloX-iOS16-unsigned.ipa
+    artifacts:
+      - MeloX-iOS16-unsigned.ipa
+      - build/xcodebuild.log

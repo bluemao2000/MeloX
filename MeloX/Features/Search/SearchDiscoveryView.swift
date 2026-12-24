@@ -1,8 +1,8 @@
 import SwiftUI
 
 struct SearchDiscoveryView: View {
-    @Environment(NeteaseAPI.self) private var api
-    @Environment(AppSettings.self) private var settings
+    @EnvironmentObject private var api: NeteaseAPI
+    @EnvironmentObject private var settings: AppSettings
 
     @State private var recommendations: [Playlist] = []
     @State private var phase: LoadingPhase = .loading

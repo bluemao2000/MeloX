@@ -2,9 +2,9 @@ import SwiftUI
 
 struct ListenTogetherView: View {
     @Environment(\.dismiss) private var dismiss
-    @Environment(LibraryStore.self) private var library
-    @Environment(PlayerStore.self) private var player
-    @Environment(ListenTogetherStore.self) private var listenTogether
+    @EnvironmentObject private var library: LibraryStore
+    @EnvironmentObject private var player: PlayerStore
+    @EnvironmentObject private var listenTogether: ListenTogetherStore
 
     @State private var invitationText: String
     @State private var showsLeaveConfirmation = false

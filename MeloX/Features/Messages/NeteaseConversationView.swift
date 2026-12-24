@@ -4,8 +4,8 @@ struct NeteaseConversationView: View {
     let contact: NeteaseMessageContact
     var onMarkedRead: () -> Void = {}
 
-    @Environment(NeteaseAPI.self) private var api
-    @Environment(LibraryStore.self) private var library
+    @EnvironmentObject private var api: NeteaseAPI
+    @EnvironmentObject private var library: LibraryStore
 
     @State private var messages: [NeteasePrivateMessage] = []
     @State private var resolvedSongArtworkURLs: [Int: URL] = [:]

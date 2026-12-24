@@ -8,9 +8,9 @@ enum NowPlayingLyricsPresentation: Equatable {
 
 struct NowPlayingLyricsPage: View {
     @Environment(\.accessibilityReduceMotion) private var accessibilityReduceMotion
-    @Environment(PlayerStore.self) private var player
-    @Environment(LyricsStore.self) private var lyricsStore
-    @Environment(AppSettings.self) private var settings
+    @EnvironmentObject private var player: PlayerStore
+    @EnvironmentObject private var lyricsStore: LyricsStore
+    @EnvironmentObject private var settings: AppSettings
 
     let song: Song
     let lyrics: [LyricLine]
@@ -197,8 +197,8 @@ struct NowPlayingLyricsPage: View {
 /// `highlightedLyricID` changes in `NowPlayingLyricsPage` so SwiftUI skips
 /// re-evaluating the masked `GeometryReader` subtree on every lyric line switch.
 private struct MelismaLyricsPageContent: View, Equatable {
-    @Environment(PlayerStore.self) private var player
-    @Environment(AppSettings.self) private var settings
+    @EnvironmentObject private var player: PlayerStore
+    @EnvironmentObject private var settings: AppSettings
 
     let song: Song
     let lyrics: [LyricLine]

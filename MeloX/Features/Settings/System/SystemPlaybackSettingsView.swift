@@ -2,17 +2,16 @@ import SwiftUI
 import UIKit
 
 struct SystemPlaybackSettingsView: View {
-    @Environment(AppSettings.self) private var settings
-    @Environment(PlayerStore.self) private var player
-    @Environment(LyricsNotificationController.self)
-    private var notifications
+    @EnvironmentObject private var settings: AppSettings
+    @EnvironmentObject private var player: PlayerStore
+    @EnvironmentObject
+    private var notifications: LyricsNotificationController
     @Environment(\.openURL) private var openURL
 
     @State private var showsNotificationPermissionAlert =
         false
 
     var body: some View {
-        @Bindable var settings = settings
 
         Form {
             Section {

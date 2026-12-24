@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct LibraryArtistsView: View {
-    @Environment(LibraryStore.self) private var library
+    @EnvironmentObject private var library: LibraryStore
     let searchQuery: String
 
     var body: some View {

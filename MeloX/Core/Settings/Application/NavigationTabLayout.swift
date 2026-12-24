@@ -1,12 +1,11 @@
 import Foundation
-import Observation
+import Combine
 
 @MainActor
-@Observable
-final class NavigationTabLayout {
+final class NavigationTabLayout : ObservableObject {
     private static let storageKey = "melox.navigation.pageLayout"
     private let defaults: UserDefaults
-    private var sections: [AppPagePlacement: OrderedNavigationItems<AppTab>]
+    @Published private var sections: [AppPagePlacement: OrderedNavigationItems<AppTab>]
 
     init(defaults: UserDefaults) {
         self.defaults = defaults

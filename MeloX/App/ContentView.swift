@@ -15,7 +15,6 @@ private enum ContentSheet: String, Identifiable {
 
 private enum ContentRoute: Hashable {
     case privateMessages
-    case songRecognition
 }
 
 private struct HeartModeLaunchReadiness: Equatable {
@@ -26,16 +25,15 @@ private struct HeartModeLaunchReadiness: Equatable {
 
 struct ContentView: View {
     @Environment(\.scenePhase) private var scenePhase
-    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
-    @Environment(PlayerStore.self) private var player
-    @Environment(AppSettings.self) private var settings
-    @Environment(LibraryStore.self) private var library
-    @Environment(DownloadStore.self) private var downloads
-    @Environment(LyricsStore.self) private var lyrics
-    @Environment(FloatingLyricsController.self) private var floatingLyrics
+    @EnvironmentObject private var player: PlayerStore
+    @EnvironmentObject private var settings: AppSettings
+    @EnvironmentObject private var library: LibraryStore
+    @EnvironmentObject private var downloads: DownloadStore
+    @EnvironmentObject private var lyrics: LyricsStore
+    @EnvironmentObject private var floatingLyrics: FloatingLyricsController
 
     @State private var selectedTab: AppTab
-    @State private var search = SearchTabState()
+    @StateObject private var search = SearchTabState()
     @State private var navigationPaths = Dictionary(
         uniqueKeysWithValues: AppTab.allCases.map {
             ($0, NavigationPath())
@@ -51,10 +49,8 @@ struct ContentView: View {
     @State private var hasRestoredPlayback = false
     @State private var hasHandledHeartModeLaunch = false
     @State private var heartModeLaunchErrorMessage: String?
-    @Namespace private var playerTransitionNamespace
     @Namespace private var musicNavigationNamespace
 
-    private let playerTransitionID = "now-playing"
 
     init(initialTab: AppTab = .home) {
         _selectedTab = State(initialValue: initialTab)
@@ -128,14 +124,6 @@ struct ContentView: View {
                             presentation in
                             NeteaseShareSheet(presentation: presentation)
                         }
-                        .presentationBackground(.clear)
-                        .presentationContentInteraction(.resizes)
-                        .navigationTransition(
-                            .zoom(
-                                sourceID: playerTransitionID,
-                                in: playerTransitionNamespace
-                            )
-                        )
                 }
             }
             .sheet(item: $neteaseSharePresentation) { presentation in
@@ -152,7 +140,6 @@ struct ContentView: View {
                     }
                     .presentationDetents([.large])
                     .presentationDragIndicator(.hidden)
-                    .presentationCornerRadius(32)
                 }
             }
             .task {
@@ -195,8 +182,7 @@ struct ContentView: View {
                 .accessibilityHidden(true)
             }
             .onAppear {
-                guard usesTabletNavigation,
-                      settings.restoresLastSelectedTab,
+                guard settings.restoresLastSelectedTab,
                       navigationTabs.contains(settings.lastSelectedTab) else { return }
                 selectedTab = settings.lastSelectedTab
             }
@@ -361,70 +347,46 @@ struct ContentView: View {
         }
     }
 
-    @ViewBuilder
+    private var showsMiniPlayer: Bool {
+        player.currentSong != nil && !isTabViewBottomAccessorySuppressed
+    }
+
+    // iOS 16 has no tabViewBottomAccessory, so the mini player floats in an
+    // overlay. The overlay's bottom edge sits at the top of the home
+    // indicator safe area (i.e. the bottom of the tab bar), so pad by the
+    // tab bar height (49) plus a gap to float it above the tab bar without
+    // covering tab bar taps. Each tab reserves matching bottom safe area
+    // (see tabNavigationStack) so list content is not hidden underneath.
     private var playerAwareTabView: some View {
-        if player.currentSong != nil {
-            if #available(iOS 26.1, *) {
-                tabs
-                    .tabViewBottomAccessory(
-                        isEnabled: !isTabViewBottomAccessorySuppressed
-                    ) {
-                        miniPlayer
-                    }
-            } else {
-                tabs
-                    .tabViewBottomAccessory {
-                        if !isTabViewBottomAccessorySuppressed {
-                            miniPlayer
-                        }
-                    }
+        tabs
+            .overlay(alignment: .bottom) {
+                if showsMiniPlayer {
+                    miniPlayer
+                        .padding(.horizontal, 12)
+                        .padding(.bottom, 57)
+                        .transition(.move(edge: .bottom).combined(with: .opacity))
+                }
             }
-        } else {
-            tabs
-        }
+            .animation(.easeInOut(duration: 0.25), value: showsMiniPlayer)
     }
 
-    @ViewBuilder
     private var miniPlayer: some View {
-        if usesTabletNavigation {
-            TabletMiniPlayerView(
-                artworkTransitionID: playerTransitionID,
-                artworkTransitionNamespace: playerTransitionNamespace,
-                onExpand: presentPlayer
-            )
-        } else {
-            MiniPlayerView(
-                artworkTransitionID: playerTransitionID,
-                artworkTransitionNamespace: playerTransitionNamespace
-            ) {
-                presentPlayer()
-            }
+        MiniPlayerView {
+            presentPlayer()
         }
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14))
+        .overlay {
+            RoundedRectangle(cornerRadius: 14)
+                .strokeBorder(Color.primary.opacity(0.08))
+        }
+        .shadow(color: .black.opacity(0.18), radius: 12, y: 4)
     }
 
-    private var usesTabletNavigation: Bool {
-        UIDevice.current.userInterfaceIdiom == .pad
-            && horizontalSizeClass == .regular
-    }
-
-    private var sidebarHomeTabs: [AppTab] {
-        let otherTabs = Set(settings.visibleTabs + sidebarLibraryTabs)
-        return settings.homeTabs.filter { $0 != .recommended && !otherTabs.contains($0) }
-    }
-
-    private var sidebarLibraryTabs: [AppTab] {
-        let primaryTabs = Set(settings.visibleTabs)
-        return settings.embeddedLibraryPages.map { AppTab(libraryPage: $0) }.filter { !primaryTabs.contains($0) }
-    }
-
+    // iPhone-only navigation: the visible tabs are the whole tab set.
+    // onChange(of: navigationTabs) relies on this to pull selectedTab back
+    // into the visible set when tab configuration changes.
     private var navigationTabs: [AppTab] {
         settings.visibleTabs
-            + (usesTabletNavigation ? sidebarHomeTabs + sidebarLibraryTabs : [])
-    }
-
-    private var displayedPrimaryTabs: [AppTab] {
-        guard usesTabletNavigation, settings.visibleTabs.contains(.search) else { return settings.visibleTabs }
-        return [.search] + settings.visibleTabs.filter { $0 != .search }
     }
 
     private var tabs: some View {
@@ -438,66 +400,15 @@ struct ContentView: View {
                 selectedTab = tab
             }
         )) {
-            ForEach(displayedPrimaryTabs) { tab in
-                Tab(
-                    tab.title,
-                    systemImage: tab.systemImage,
-                    value: tab,
-                    role: tab == .search && !usesTabletNavigation ? .search : nil
-                ) {
-                    tabNavigationStack(for: tab)
-                }
-            }
-
-            if usesTabletNavigation {
-                if !sidebarHomeTabs.isEmpty {
-                    TabSection("ui.navigation.home") {
-                        ForEach(sidebarHomeTabs) { tab in
-                            Tab(tab.title, systemImage: tab.systemImage, value: tab) {
-                                tabNavigationStack(for: tab)
-                            }
-                        }
+            ForEach(settings.visibleTabs) { tab in
+                tabNavigationStack(for: tab)
+                    .tabItem {
+                        Label(tab.title, systemImage: tab.systemImage)
                     }
-                    .tabPlacement(.sidebarOnly)
-                }
-
-                if !sidebarLibraryTabs.isEmpty {
-                    TabSection("ui.navigation.library") {
-                        ForEach(sidebarLibraryTabs) { tab in
-                            Tab(
-                                tab.libraryPage?.title ?? tab.title,
-                                systemImage: tab.systemImage,
-                                value: tab
-                            ) {
-                                tabNavigationStack(for: tab)
-                            }
-                        }
-                    }
-                    .tabPlacement(.sidebarOnly)
-                }
+                    .tag(tab)
             }
         }
-        .tabViewStyle(.sidebarAdaptable)
-        .defaultAdaptableTabBarPlacement(usesTabletNavigation ? .sidebar : .automatic)
-        .tabViewSidebarBottomBar {
-            SidebarAccountButton(accessibilityLabel: accountToolbarAccessibilityLabel) {
-                presentedSheet = .settings
-            } label: {
-                HStack(spacing: 10) {
-                    accountToolbarLabel
-                        .frame(width: 28, height: 28)
-                    Text(library.profile?.nickname ?? L10n.string("ui.account.login_settings"))
-                        .font(.subheadline.weight(.medium))
-                        .lineLimit(2)
-                    Spacer(minLength: 0)
-                }
-                .frame(maxWidth: .infinity, minHeight: 44)
-                .padding(.horizontal, 16)
-            }
-            .frame(maxWidth: .infinity, minHeight: 44)
-        }
-        .tabBarMinimizeBehavior(usesTabletNavigation ? .never : .onScrollDown)
-        .environment(\.musicUsesSidebar, usesTabletNavigation)
+        .environment(\.musicUsesSidebar, false)
         .environment(\.musicNavigationNamespace, musicNavigationNamespace)
     }
 
@@ -511,6 +422,12 @@ struct ContentView: View {
                     contentDestination(for: route)
                 }
                 .musicDestinations(in: musicNavigationNamespace)
+        }
+        .safeAreaInset(edge: .bottom) {
+            if showsMiniPlayer {
+                Color.clear
+                    .frame(height: 60)
+            }
         }
     }
 
@@ -561,7 +478,7 @@ struct ContentView: View {
     private func primaryToolbar(
         for tab: AppTab
     ) -> some ToolbarContent {
-        ToolbarItemGroup(placement: .topBarTrailing) {
+        ToolbarItemGroup(placement: .navigationBarTrailing) {
             if library.isLoggedIn {
                 Button {
                     navigate(to: .privateMessages, in: tab)
@@ -574,21 +491,11 @@ struct ContentView: View {
             }
 
             Button {
-                navigate(to: .songRecognition, in: tab)
+                presentedSheet = .settings
             } label: {
-                MusicToolbarSymbol(systemName: "waveform")
+                accountToolbarLabel
             }
-            .accessibilityLabel("ui.recognition.title")
-            .accessibilityIdentifier("navigation-recognition")
-
-            if !usesTabletNavigation {
-                Button {
-                    presentedSheet = .settings
-                } label: {
-                    accountToolbarLabel
-                }
-                .accessibilityLabel(accountToolbarAccessibilityLabel)
-            }
+            .accessibilityLabel(accountToolbarAccessibilityLabel)
         }
     }
 
@@ -599,8 +506,6 @@ struct ContentView: View {
         switch route {
         case .privateMessages:
             NeteasePrivateMessagesView()
-        case .songRecognition:
-            SongRecognitionView()
         }
     }
 
@@ -618,8 +523,8 @@ struct ContentView: View {
                 }
             }
             .frame(width: 28, height: 28)
-            .background(.quaternary, in: .circle)
-            .clipShape(.circle)
+            .background(.quaternary, in: Circle())
+            .clipShape(Circle())
         } else {
             MusicToolbarSymbol(
                 systemName: library.isLoggedIn

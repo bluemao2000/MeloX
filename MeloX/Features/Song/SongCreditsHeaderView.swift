@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct SongCreditsHeaderView: View {
-    @Environment(PlayerStore.self) private var player
+    @EnvironmentObject private var player: PlayerStore
 
     let song: Song
 

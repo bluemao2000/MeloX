@@ -9,9 +9,9 @@ struct NowPlayingView: View {
     @Environment(\.accessibilityReduceMotion) private var accessibilityReduceMotion
     @Environment(\.accessibilityVoiceOverEnabled)
     private var accessibilityVoiceOverEnabled
-    @Environment(PlayerStore.self) private var player
-    @Environment(AppSettings.self) private var settings
-    @Environment(LyricsStore.self) private var lyricsStore
+    @EnvironmentObject private var player: PlayerStore
+    @EnvironmentObject private var settings: AppSettings
+    @EnvironmentObject private var lyricsStore: LyricsStore
 
     @State private var pageTransition: NowPlayingTransitionCoordinator
     @State private var showsLyricsControls = true
@@ -61,25 +61,6 @@ struct NowPlayingView: View {
                 if let song = player.currentSong {
                     if showsFullScreenLyrics, page == .lyrics {
                         fullScreenLyrics(for: song)
-                    } else if usesExpandedLayout {
-                        NowPlayingTabletView(
-                            page: pageSelection,
-                            pageTransition: pageTransition,
-                            song: song,
-                            hasDisplayDivision: hasDisplayDivision,
-                            lyrics: lyrics,
-                            lyricError: lyricError,
-                            highlightedLyricID: highlightedLyricID,
-                            artworkNamespace: pageArtworkNamespace,
-                            onDismiss: { dismiss() },
-                            onExpandLyrics: {
-                                showsLyricsControls = true
-                                showsFullScreenLyrics = true
-                            },
-                            onLyricsContentPrepared: {
-                                markLyricsContentPrepared(for: song.id)
-                            }
-                        )
                     } else if usesFullScreenTextPV {
                         TextPVFullScreenPlayerView(
                             page: pageSelection,
@@ -143,16 +124,7 @@ struct NowPlayingView: View {
         } action: { size in
             viewportSize = size
         }
-        .onGeometryChange(for: Bool.self) { proxy in
-            if #available(iOS 27.1, *) {
-                // Keep the inner-display layout stable while the fold flattens.
-                !proxy.reservedRegions(kind: .division, options: .includeInactive).isEmpty
-            } else {
-                false
-            }
-        } action: { hasDivision in
-            hasDisplayDivision = hasDivision
-        }
+        
         .background {
             NowPlayingLyricSynchronizer(
                 lyrics: lyrics,

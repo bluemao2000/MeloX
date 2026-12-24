@@ -2,10 +2,10 @@ import SwiftUI
 
 struct NowPlayingSongActions: View {
     @Environment(\.openMusicRoute) private var openMusicRoute
-    @Environment(AppSettings.self) private var settings
-    @Environment(LibraryStore.self) private var library
-    @Environment(PlayerStore.self) private var player
-    @Environment(ListenTogetherStore.self) private var listenTogether
+    @EnvironmentObject private var settings: AppSettings
+    @EnvironmentObject private var library: LibraryStore
+    @EnvironmentObject private var player: PlayerStore
+    @EnvironmentObject private var listenTogether: ListenTogetherStore
 
     let song: Song
     var showsFavoriteButton = true

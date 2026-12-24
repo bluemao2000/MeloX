@@ -1,5 +1,5 @@
 import Foundation
-import Observation
+import Combine
 import OSLog
 
 private enum LyricsLiveActivityPublication: Equatable {
@@ -29,8 +29,7 @@ private struct ListenTogetherSavedPlaybackOptions {
 }
 
 @MainActor
-@Observable
-final class PlayerStore {
+final class PlayerStore : ObservableObject {
     private static let beatAnalysisLogger = Logger(
         subsystem:
             Bundle.main.bundleIdentifier
@@ -38,41 +37,41 @@ final class PlayerStore {
         category: "BeatNet"
     )
 
-    private(set) var currentSong: Song?
-    private(set) var isPlaying = false
-    private(set) var progress: TimeInterval = 0
-    private(set) var duration: TimeInterval = 0
-    private(set) var seekRevision = 0
-    private(set) var isLoading = false
-    private(set) var playbackIssue: PlaybackIssue?
-    private(set) var volume: Double = 1
-    private(set) var isListenTogetherSessionActive = false
-    private(set) var isHeartModeActive = false
-    private var roamingSession: UUID?
-    @ObservationIgnored private var roamingPage: Task<Void, Error>?
+    @Published private(set) var currentSong: Song?
+    @Published private(set) var isPlaying = false
+    @Published private(set) var progress: TimeInterval = 0
+    @Published private(set) var duration: TimeInterval = 0
+    @Published private(set) var seekRevision = 0
+    @Published private(set) var isLoading = false
+    @Published private(set) var playbackIssue: PlaybackIssue?
+    @Published private(set) var volume: Double = 1
+    @Published private(set) var isListenTogetherSessionActive = false
+    @Published private(set) var isHeartModeActive = false
+    @Published private var roamingSession: UUID?
+    private var roamingPage: Task<Void, Error>?
     var isPrivateRoaming: Bool { roamingSession != nil }
 
-    private(set) var repeatMode: RepeatMode = .off
-    private(set) var isAutoplayEnabled = false
-    private(set) var isAutoMixEnabled = false
-    private(set) var autoMixTransitionProgress: Double?
-    private(set) var autoMixTransitionKind:
+    @Published private(set) var repeatMode: RepeatMode = .off
+    @Published private(set) var isAutoplayEnabled = false
+    @Published private(set) var isAutoMixEnabled = false
+    @Published private(set) var autoMixTransitionProgress: Double?
+    @Published private(set) var autoMixTransitionKind:
         AutoMixTransitionKind?
-    private(set) var autoMixIncomingSongName: String?
-    private(set) var queueModeIndicator:
+    @Published private(set) var autoMixIncomingSongName: String?
+    @Published private(set) var queueModeIndicator:
         QueuePlaybackModeIndicator?
-    private(set) var currentBeatTimeline:
+    @Published private(set) var currentBeatTimeline:
         PlaybackBeatTimeline?
-    private(set) var beatAnalysisStatus:
+    @Published private(set) var beatAnalysisStatus:
         PlaybackBeatAnalysisStatus = .idle
-    private(set) var effectivePlaybackQuality: MusicQuality?
-    private(set) var sleepTimer: PlaybackSleepTimer
+    @Published private(set) var effectivePlaybackQuality: MusicQuality?
+    @Published private(set) var sleepTimer: PlaybackSleepTimer
 
     var currentAudioSpectrum: PlaybackAudioSpectrumSnapshot {
         engine.audioSpectrumSnapshot
     }
 
-    @ObservationIgnored private var audioSpectrumObserverCount = 0
+    private var audioSpectrumObserverCount = 0
 
     func beginAudioSpectrumObservation() {
         audioSpectrumObserverCount += 1
@@ -102,7 +101,7 @@ final class PlayerStore {
         return effectivePlaybackQuality.map { [$0] } ?? []
     }
 
-    private var playbackQueue = PlaybackQueue()
+    @Published private var playbackQueue = PlaybackQueue()
     private let shuffle = CloudShuffle()
 
     var queue: [Song] { playbackQueue.songs }
@@ -119,10 +118,10 @@ final class PlayerStore {
     var queueModeBadgeSystemImage: String? {
         queueModeIndicator?.systemImage
     }
-    @ObservationIgnored
+
     var onListenTogetherTransport: ((ListenTogetherCommandType, Int?) -> Void)?
 
-    @ObservationIgnored
+
     var onListenTogetherQueueEdit: (() -> Void)?
 
     var listenTogetherDisplaySongIDs: [Int] {
@@ -158,64 +157,64 @@ final class PlayerStore {
             )
     }
 
-    @ObservationIgnored
+
     private let api: NeteaseAPI
 
-    private var currentSongAudioAvailability:
+    @Published private var currentSongAudioAvailability:
         SongAudioAvailability = .unknown
 
-    private var isResolvingCurrentSongAudioAvailability = false
+    @Published private var isResolvingCurrentSongAudioAvailability = false
 
-    @ObservationIgnored
+
     private var detailedPlaybackSongs: [Song.ID: Song] = [:]
 
-    @ObservationIgnored
+
     private var audioAvailabilityTask: Task<Void, Never>?
 
-    @ObservationIgnored
+
     private let settings: AppSettings
 
-    @ObservationIgnored
+
     private let downloads: DownloadStore
 
-    @ObservationIgnored
+
     private let engine: AudioPlaybackEngine
 
-    @ObservationIgnored
+
     private let beatAnalyzer: AutoMixAudioAnalyzer
 
-    @ObservationIgnored
+
     private let autoMixCoordinator:
         AutoMixPlaybackCoordinator
 
-    @ObservationIgnored
+
     private let nowPlayingSession: NowPlayingSession
 
-    @ObservationIgnored
+
     private let lyricsLiveActivityController:
         LyricsLiveActivityController
 
-    @ObservationIgnored
+
     private let lyricsNotificationController:
         LyricsNotificationController
 
-    @ObservationIgnored
+
     private let persistence: PlaybackPersistence
 
-    @ObservationIgnored
+
     private let historyRecorder: PlaybackHistoryRecorder
 
-    @ObservationIgnored
+
     private var loadGeneration = 0
 
     /// Bumped whenever the queue is replaced wholesale. A background fill that
     /// was started for an older value must not append to the new queue.
-    @ObservationIgnored
+
     private var queueGeneration = 0
 
     /// Set when the user hand-orders the queue. A background fill must then
     /// leave their arrangement alone and only randomize what it appends.
-    @ObservationIgnored
+
     private var queueEditedSinceReplace = false
 
     private func claimQueueGeneration() -> Int {
@@ -232,69 +231,69 @@ final class PlayerStore {
         generation == queueGeneration
     }
 
-    @ObservationIgnored
+
     private var beatAnalysisGeneration = 0
 
-    @ObservationIgnored
+
     private var beatAnalysisTask:
         Task<Void, Never>?
 
-    @ObservationIgnored
+
     private var isResolvingSource = false
 
-    @ObservationIgnored
+
     private var hasRestoredPlayback = false
 
-    @ObservationIgnored
+
     private var shouldResumeAfterInterruption = false
 
-    @ObservationIgnored
+
     private var lastPersistedSecond = -1
 
-    @ObservationIgnored
+
     private var playbackTimelineClock = PlaybackTimelineClock()
 
-    @ObservationIgnored
+
     private var historySourceID: Int?
 
-    @ObservationIgnored
+
     private var hasRecordedCurrentStart = false
 
-    @ObservationIgnored
+
     private var isUsingDownloadedSource = false
 
-    @ObservationIgnored
+
     private var currentLoadShouldAutoplay = false
 
     /// Engine failures retried for this song before the unavailable alert.
-    private var playbackRecoveryAttempts = 0
+    @Published private var playbackRecoveryAttempts = 0
 
-    @ObservationIgnored
+
     private var currentPlaybackSource: PlaybackSource?
 
-    @ObservationIgnored
+
     private var isLoadingAutoplayRecommendations = false
 
-    @ObservationIgnored
+
     private var nowPlayingLyricsSongID: Int?
 
-    @ObservationIgnored
+
     private var nowPlayingLyrics: [LyricLine] = []
 
-    @ObservationIgnored
+
     private var publishedNowPlayingLyricID: LyricLine.ID?
 
-    @ObservationIgnored
+
     private var publishedLyricsLiveActivity:
         LyricsLiveActivityPublication?
 
-    @ObservationIgnored
+
     private var listenTogetherSavedPlaybackOptions:
         ListenTogetherSavedPlaybackOptions?
 
     /// Set when the user changes shuffle or repeat after the room session
     /// starts, so the initial server snapshot cannot overwrite that choice.
-    private var listenTogetherPlayModeTouched = false
+    @Published private var listenTogetherPlayModeTouched = false
 
     init(
         api: NeteaseAPI,
@@ -2047,7 +2046,7 @@ final class PlayerStore {
         return travelDistance.rounded()
     }
 
-    private var nowPlayingLyricsDisplaySettings:
+    @Published private var nowPlayingLyricsDisplaySettings:
         NowPlayingLyricsDisplaySettings {
         NowPlayingLyricsDisplaySettings(
             isEnabled:

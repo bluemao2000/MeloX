@@ -11,7 +11,7 @@ struct AppleMusicRetainedInterludePresentation: Identifiable, Equatable {
 struct AppleMusicRetainedInterludeOverlay: View {
     private let motionProfile = AppleMusicInterludeMotionProfile.iOS26_6
 
-    @Environment(PlayerStore.self) private var player
+    @EnvironmentObject private var player: PlayerStore
 
     let presentation: AppleMusicRetainedInterludePresentation
     let isAnimationActive: Bool

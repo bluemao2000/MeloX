@@ -1,5 +1,5 @@
 import Foundation
-import Observation
+import Combine
 
 enum ContentFeature: String, CaseIterable, Identifiable {
     case podcasts
@@ -44,14 +44,13 @@ enum ContentFeature: String, CaseIterable, Identifiable {
 }
 
 @MainActor
-@Observable
-final class ContentFeaturePreferences {
+final class ContentFeaturePreferences : ObservableObject {
     private enum Key {
         static let disabledFeatures =
             "melox.contentFeatures.disabledFeatures"
     }
 
-    private(set) var disabledFeatures: Set<ContentFeature> {
+    @Published private(set) var disabledFeatures: Set<ContentFeature> {
         didSet {
             defaults.set(
                 disabledFeatures.map(\.rawValue).sorted(),
@@ -60,7 +59,7 @@ final class ContentFeaturePreferences {
         }
     }
 
-    @ObservationIgnored
+
     private let defaults: UserDefaults
 
     init(defaults: UserDefaults = .standard) {

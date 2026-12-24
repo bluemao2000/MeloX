@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct HeartModeNowPlayingBadge: View {
-    @Environment(PlayerStore.self) private var player
+    @EnvironmentObject private var player: PlayerStore
 
     @State private var showsActions = false
 

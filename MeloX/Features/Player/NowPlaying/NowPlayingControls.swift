@@ -4,7 +4,7 @@ import SwiftUI
 
 struct NowPlayingProgressControl: View {
     @State private var scrub = PlaybackScrub()
-    @Environment(PlayerStore.self) private var player
+    @EnvironmentObject private var player: PlayerStore
 
     let song: Song
 
@@ -66,19 +66,12 @@ struct NowPlayingProgressControl: View {
 private struct NowPlayingAutoMixStatus: View {
     @Environment(\.accessibilityReduceMotion)
     private var accessibilityReduceMotion
-    @Environment(PlayerStore.self) private var player
+    @EnvironmentObject private var player: PlayerStore
 
     var body: some View {
         HStack(spacing: 5) {
             Image(systemName: "waveform")
                 .font(.system(size: 9, weight: .semibold))
-                .symbolEffect(
-                    .variableColor.iterative,
-                    options: .repeating.speed(1.2),
-                    isActive:
-                        !accessibilityReduceMotion
-                            && player.isAutoMixTransitioning
-                )
 
             Text("ui.player.mixing")
                 .fontWeight(.medium)
@@ -131,9 +124,9 @@ private struct NowPlayingAutoMixStatus: View {
 }
 
 private struct NowPlayingQualityMenu: View {
-    @Environment(PlayerStore.self) private var player
-    @Environment(AppSettings.self) private var settings
-    @Environment(NeteaseAPI.self) private var api
+    @EnvironmentObject private var player: PlayerStore
+    @EnvironmentObject private var settings: AppSettings
+    @EnvironmentObject private var api: NeteaseAPI
 
     var body: some View {
         Menu {
@@ -189,7 +182,7 @@ struct NowPlayingTransportControls: View {
     }
 
     @Environment(\.accessibilityReduceMotion) private var accessibilityReduceMotion
-    @Environment(PlayerStore.self) private var player
+    @EnvironmentObject private var player: PlayerStore
 
     var presentation: Presentation = .standard
 
@@ -249,10 +242,7 @@ struct NowPlayingTransportControls: View {
                             .contentTransition(
                                 accessibilityReduceMotion
                                     ? .identity
-                                    : .symbolEffect(
-                                        .replace.downUp.wholeSymbol,
-                                        options: .speed(1.6)
-                                    )
+                                    : .opacity
                             )
                             .animation(
                                 accessibilityReduceMotion
@@ -315,8 +305,8 @@ struct NowPlayingTransportControls: View {
 }
 
 struct NowPlayingVolumeControl: View {
-    @Environment(PlayerStore.self) private var player
-    @Environment(AppSettings.self) private var settings
+    @EnvironmentObject private var player: PlayerStore
+    @EnvironmentObject private var settings: AppSettings
 
     var body: some View {
         HStack(spacing: 10) {
@@ -408,10 +398,10 @@ private struct SystemVolumeSlider: UIViewRepresentable {
 }
 
 struct NowPlayingPageSelector: View {
-    @Environment(AppSettings.self) private var settings
+    @EnvironmentObject private var settings: AppSettings
     @Environment(\.accessibilityReduceMotion)
     private var accessibilityReduceMotion
-    @Environment(PlayerStore.self) private var player
+    @EnvironmentObject private var player: PlayerStore
 
     @Binding var page: NowPlayingPage
 

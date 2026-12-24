@@ -9,7 +9,7 @@ struct SongCommentFloorThread: Equatable {
 }
 
 struct SongCommentsView: View {
-    @Environment(NeteaseAPI.self) private var api
+    @EnvironmentObject private var api: NeteaseAPI
 
     let song: Song
 
@@ -408,7 +408,7 @@ struct SongCommentsSheet: View {
         NavigationStack {
             SongCommentsView(song: song)
                 .toolbar {
-                    ToolbarItem(placement: .topBarTrailing) {
+                    ToolbarItem(placement: .navigationBarTrailing) {
                         Button {
                             dismiss()
                         } label: {

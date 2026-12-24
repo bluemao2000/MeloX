@@ -1,9 +1,9 @@
 import SwiftUI
 
 struct MusicReleasesView: View {
-    @Environment(NeteaseAPI.self) private var api
-    @Environment(PlayerStore.self) private var player
-    @Environment(AppSettings.self) private var settings
+    @EnvironmentObject private var api: NeteaseAPI
+    @EnvironmentObject private var player: PlayerStore
+    @EnvironmentObject private var settings: AppSettings
 
     @State private var songs: [Song] = []
     @State private var phase: LoadingPhase = .loading

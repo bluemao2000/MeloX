@@ -3,13 +3,12 @@ import WebKit
 
 /// SMS stays in NetEase's own URS control, including its verification challenges and one-time code.
 @MainActor
-@Observable
-final class NeteaseWebSignIn: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
+final class NeteaseWebSignIn: NSObject, WKNavigationDelegate, WKScriptMessageHandler , ObservableObject {
     let browser: WKWebView
     private let sms: Bool
-    private(set) var ready = false
-    private var confirmedAt: Date?
-    private(set) var failure: String?
+    @Published private(set) var ready = false
+    @Published private var confirmedAt: Date?
+    @Published private(set) var failure: String?
 
     init(sms: Bool) {
         self.sms = sms

@@ -1,41 +1,31 @@
 import SwiftUI
 
 struct MiniPlayerView: View {
-    @Environment(\.accessibilityReduceMotion) private var accessibilityReduceMotion
-    @Environment(\.tabViewBottomAccessoryPlacement) private var placement
-    @Environment(PlayerStore.self) private var player
+    @EnvironmentObject private var player: PlayerStore
 
-    let artworkTransitionID: String
-    let artworkTransitionNamespace: Namespace.ID
     let onExpand: () -> Void
 
     var body: some View {
         if let song = player.currentSong {
-            HStack(spacing: isInline ? 8 : 10) {
+            HStack(spacing: 10) {
                 Button(action: onExpand) {
-                    HStack(spacing: isInline ? 8 : 10) {
+                    HStack(spacing: 10) {
                         ArtworkImage(url: song.album?.artworkURL, cornerRadius: 6)
-                            .frame(width: artworkSize, height: artworkSize)
-                            .matchedTransitionSource(
-                                id: artworkTransitionID,
-                                in: artworkTransitionNamespace
-                            )
+                            .frame(width: 40, height: 40)
 
                         VStack(alignment: .leading, spacing: 1) {
                             song.markedTitle
                                 .font(.subheadline.weight(.semibold))
                                 .lineLimit(1)
 
-                            if !isInline {
-                                Text(song.artistText)
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
-                                    .lineLimit(1)
-                            }
+                            Text(song.artistText)
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                                .lineLimit(1)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                     }
-                    .contentShape(.rect)
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(Text(verbatim: song.accessibleName))
@@ -51,22 +41,8 @@ struct MiniPlayerView: View {
                     } label: {
                         Image(systemName: player.isPlaying ? "pause.fill" : "play.fill")
                             .font(.title3.weight(.semibold))
-                            .contentTransition(
-                                accessibilityReduceMotion
-                                    ? .identity
-                                    : .symbolEffect(
-                                        .replace.downUp.wholeSymbol,
-                                        options: .speed(1.6)
-                                    )
-                            )
-                            .animation(
-                                accessibilityReduceMotion
-                                    ? nil
-                                    : .snappy(duration: 0.2, extraBounce: 0),
-                                value: player.isPlaying
-                            )
                             .frame(width: 36, height: 36)
-                            .contentShape(.circle)
+                            .contentShape(Circle())
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(
@@ -76,23 +52,21 @@ struct MiniPlayerView: View {
                     )
                 }
 
-                if !isInline {
-                    Button {
-                        Task { await player.next() }
-                    } label: {
-                        Image(systemName: "forward.fill")
-                            .font(.title3.weight(.semibold))
-                            .frame(width: 36, height: 36)
-                            .contentShape(.circle)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("ui.player.next")
+                Button {
+                    Task { await player.next() }
+                } label: {
+                    Image(systemName: "forward.fill")
+                        .font(.title3.weight(.semibold))
+                        .frame(width: 36, height: 36)
+                        .contentShape(Circle())
                 }
+                .buttonStyle(.plain)
+                .accessibilityLabel("ui.player.next")
             }
-            .padding(.horizontal, isInline ? 8 : 12)
-            .padding(.vertical, isInline ? 3 : 6)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 6)
             .frame(maxWidth: .infinity)
-            .contentShape(.rect)
+            .contentShape(Rectangle())
             .simultaneousGesture(trackSwipeGesture)
             .accessibilityAction(named: L10n.string("ui.player.previous")) {
                 Task { await player.previous() }
@@ -101,14 +75,6 @@ struct MiniPlayerView: View {
                 Task { await player.next() }
             }
         }
-    }
-
-    private var isInline: Bool {
-        placement == .inline
-    }
-
-    private var artworkSize: CGFloat {
-        isInline ? 30 : 40
     }
 
     private var trackSwipeGesture: some Gesture {

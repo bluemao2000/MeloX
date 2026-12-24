@@ -58,8 +58,8 @@ struct SynchronizedLyricText: View {
     @Environment(\.accessibilityReduceMotion) private var accessibilityReduceMotion
     @Environment(\.colorSchemeContrast) private var colorSchemeContrast
     @Environment(\.effectiveLyricsRefreshRate) private var effectiveLyricsRefreshRate
-    @Environment(PlayerStore.self) private var player
-    @Environment(AppSettings.self) private var settings
+    @EnvironmentObject private var player: PlayerStore
+    @EnvironmentObject private var settings: AppSettings
 
     let line: LyricLine
     let isPlaybackLine: Bool
@@ -97,9 +97,9 @@ struct SynchronizedLyricText: View {
     let playbackScaleStartDelay: TimeInterval
     private let supplementalTextProfile:
         AppleMusicLyricsSupplementalTextProfile?
-    private let synchronizedText: Text
-    private let pseudoSynchronizedText: Text
-    private let layoutStableText: Text
+    private let synchronizedText: LyricAttributedText
+    private let pseudoSynchronizedText: LyricAttributedText
+    private let layoutStableText: LyricAttributedText
     private let hasPseudoSyllables: Bool
     private let timedPlaybackRange: ClosedRange<TimeInterval>?
     private let romanizationRows: [LyricRubyRow]
@@ -226,7 +226,8 @@ struct SynchronizedLyricText: View {
         }
         .frame(maxWidth: .infinity, alignment: alignment.frameAlignment)
         .lyricTextAttributes()
-        .allowedDynamicRange(.high)
+        // `.allowedDynamicRange(.high)` is iOS 17; the HDR glow it fed
+        // is part of the dropped TextRenderer effects on iOS 16.
     }
 
     private var primaryContent: some View {
@@ -451,7 +452,15 @@ struct SynchronizedLyricText: View {
     }
 
     private var stablePrimaryLyric: some View {
-        layoutStableText
+        Text(
+            lyricTextRenderer(
+                at: timedPlaybackRange?.lowerBound ?? 0,
+                appliesTimingEffects: false
+            ).styledText(
+                layoutStableText.content,
+                baseColor: primaryColor
+            )
+        )
             .font(primaryFont)
             .foregroundStyle(primaryColor)
             .multilineTextAlignment(alignment.textAlignment)
@@ -461,12 +470,6 @@ struct SynchronizedLyricText: View {
                     primaryLayoutWidth != nil
                         && alignment == .leading,
                 vertical: true
-            )
-            .textRenderer(
-                lyricTextRenderer(
-                    at: timedPlaybackRange?.lowerBound ?? 0,
-                    appliesTimingEffects: false
-                )
             )
             .frame(
                 width: primaryLayoutWidth,
@@ -489,7 +492,16 @@ struct SynchronizedLyricText: View {
             let playbackTime = player.estimatedProgress(at: timeline.date)
                 + settings.wordByWordLyricsAdvanceTime
 
-            activeSynchronizedText
+            Text(
+                lyricTextRenderer(
+                    at: playbackTime,
+                    timingEffectsStrength:
+                        timedLyricPresentationProgress
+                ).styledText(
+                    activeSynchronizedText.content,
+                    baseColor: primaryColor
+                )
+            )
                 .font(primaryFont)
                 .foregroundStyle(primaryColor)
                 .multilineTextAlignment(alignment == .trailing ? .leading : alignment.textAlignment)
@@ -497,13 +509,6 @@ struct SynchronizedLyricText: View {
                 .fixedSize(
                     horizontal: alignment == .leading,
                     vertical: true
-                )
-                .textRenderer(
-                    lyricTextRenderer(
-                        at: playbackTime,
-                        timingEffectsStrength:
-                            timedLyricPresentationProgress
-                    )
                 )
                 .transaction { $0.animation = nil }
                 .frame(
@@ -665,7 +670,7 @@ struct SynchronizedLyricText: View {
         playbackFocusProgress == nil && usesTimedLyrics
     }
 
-    private var activeSynchronizedText: Text {
+    private var activeSynchronizedText: LyricAttributedText {
         line.isSyllableSynced
             ? synchronizedText
             : pseudoSynchronizedText

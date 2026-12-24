@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct PlaylistTrackList: View {
-    @Environment(AppSettings.self) private var settings
+    @EnvironmentObject private var settings: AppSettings
     let tracks: [Song]
     let searchQuery: String
     let sourceID: Int
@@ -69,10 +69,10 @@ private struct PlaylistTrackRow: View {
     let isHighlighted: Bool
 
     @Environment(\.openMusicRoute) private var openMusicRoute
-    @Environment(PlayerStore.self) private var player
-    @Environment(LibraryStore.self) private var library
-    @Environment(DownloadStore.self) private var downloads
-    @Environment(AppSettings.self) private var settings
+    @EnvironmentObject private var player: PlayerStore
+    @EnvironmentObject private var library: LibraryStore
+    @EnvironmentObject private var downloads: DownloadStore
+    @EnvironmentObject private var settings: AppSettings
     @Environment(\.musicCollectionDetailMetrics) private var detailMetrics
 
     @State private var presentedSheet: PlaylistSongSheet?
@@ -110,7 +110,7 @@ private struct PlaylistTrackRow: View {
                             canSelectForDownload ? .primary : .tertiary
                         )
                         .frame(width: 24)
-                        .contentTransition(.symbolEffect(.replace))
+                        .contentTransition(.opacity)
                         .accessibilityHidden(true)
                     }
 

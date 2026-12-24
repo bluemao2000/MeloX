@@ -1,6 +1,6 @@
 import Foundation
+import Combine
 import Network
-import Observation
 
 enum SearchKind: Int, CaseIterable, Identifiable, Hashable {
     case songs = 1
@@ -49,20 +49,19 @@ enum APIError: LocalizedError {
 }
 
 @MainActor
-@Observable
-final class NeteaseAPI {
-    @ObservationIgnored
+final class NeteaseAPI : ObservableObject {
+
     private let settings: AppSettings
 
-    @ObservationIgnored
+
     private let pathMonitor = NWPathMonitor()
 
-    private(set) var isCellularData = false
+    @Published private(set) var isCellularData = false
 
-    @ObservationIgnored
+
     let client: NeteaseDirectClient
 
-    @ObservationIgnored
+
     let pageContentCache: PageContentCache
 
     private var playbackQuality: MusicQuality {

@@ -1,5 +1,5 @@
 import Foundation
-import Observation
+import Combine
 
 nonisolated struct DownloadStorageRepairResult: Sendable {
     static let empty = DownloadStorageRepairResult(
@@ -17,17 +17,16 @@ nonisolated struct DownloadStorageRepairResult: Sendable {
 }
 
 @MainActor
-@Observable
-final class DownloadStore {
+final class DownloadStore : ObservableObject {
     private struct QueuedDownload {
         let requestID: UUID
         let song: Song
         let quality: MusicQuality
     }
 
-    private(set) var downloads: [DownloadedSong]
-    private(set) var activeDownloads: [Int: ActiveSongDownload] = [:]
-    private(set) var errorMessage: String?
+    @Published private(set) var downloads: [DownloadedSong]
+    @Published private(set) var activeDownloads: [Int: ActiveSongDownload] = [:]
+    @Published private(set) var errorMessage: String?
 
     var activeSongs: [Int: Song] {
         activeDownloads.mapValues(\.song)
@@ -41,31 +40,31 @@ final class DownloadStore {
         downloads.reduce(0) { $0 + $1.byteCount }
     }
 
-    @ObservationIgnored
+
     private let api: NeteaseAPI
 
-    @ObservationIgnored
+
     private let settings: AppSettings
 
-    @ObservationIgnored
+
     private let storage: DownloadStorage
 
-    @ObservationIgnored
+
     private let transferClient: DownloadTransferClient
 
-    @ObservationIgnored
+
     private let database: DownloadDatabase?
 
-    @ObservationIgnored
+
     private var tasks: [Int: Task<Void, Never>] = [:]
 
-    @ObservationIgnored
+
     private var requestIDs: [Int: UUID] = [:]
 
-    @ObservationIgnored
+
     private var queuedDownloads: [QueuedDownload] = []
 
-    @ObservationIgnored
+
     private let maximumConcurrentDownloadCount = 3
 
     init(

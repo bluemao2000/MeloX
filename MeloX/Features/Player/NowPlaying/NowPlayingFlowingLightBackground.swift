@@ -5,9 +5,8 @@ struct NowPlayingFlowingLightBackground: View {
     private static let standardRenderDimension: CGFloat = 420
     private static let lowPowerRenderDimension: CGFloat = 280
 
-    @Environment(PlayerStore.self) private var player
-    @Environment(\.accessibilityDimFlashingLights)
-    private var accessibilityDimFlashingLights
+    @EnvironmentObject private var player: PlayerStore
+    private var accessibilityDimFlashingLights = false
     @Environment(\.accessibilityReduceMotion)
     private var accessibilityReduceMotion
     @Environment(\.displayScale) private var displayScale
@@ -51,15 +50,7 @@ struct NowPlayingFlowingLightBackground: View {
                 : player.estimatedProgress(at: context.date)
             let vignettePulse = vignettePulse(at: playbackTime)
             let composedLayers = ZStack {
-                MeshGradient(
-                    width: ArtworkFlowingLightPalette.gridDimension,
-                    height: ArtworkFlowingLightPalette.gridDimension,
-                    points: meshPoints(
-                        at: playbackTime,
-                        motion: activeMotionField
-                    ),
-                    colors: colors
-                )
+                LinearGradient(colors: colors, startPoint: .topLeading, endPoint: .bottomTrailing)
                 .saturation(max(saturation, 0))
                 .contrast(1.02)
                 .scaleEffect(1.03)

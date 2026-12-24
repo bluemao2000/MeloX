@@ -1,11 +1,9 @@
-import Observation
 import SwiftUI
 import UIKit
 
 @MainActor
-@Observable
-final class ScreenAwakeCoordinator {
-    @ObservationIgnored
+final class ScreenAwakeCoordinator : ObservableObject {
+
     private var activeRequests: Set<UUID> = []
 
     func setKeepsScreenAwake(_ keepsScreenAwake: Bool, for requestID: UUID) {
@@ -30,7 +28,7 @@ extension View {
 
 private struct KeepsScreenAwakeModifier: ViewModifier {
     @Environment(\.scenePhase) private var scenePhase
-    @Environment(ScreenAwakeCoordinator.self) private var coordinator
+    @EnvironmentObject private var coordinator: ScreenAwakeCoordinator
 
     let isEnabled: Bool
 

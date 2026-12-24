@@ -16,8 +16,8 @@ enum AppleMusicLyricsPlaybackFocus: Hashable {
 }
 
 struct AppleMusicLyricsFocusCoordinator: View {
-    @Environment(PlayerStore.self) private var player
-    @Environment(AppSettings.self) private var settings
+    @EnvironmentObject private var player: PlayerStore
+    @EnvironmentObject private var settings: AppSettings
 
     let lyrics: [LyricLine]
     let interludes: [LyricInterlude]
@@ -179,7 +179,7 @@ struct AppleMusicLyricInterludeView: View {
     private var accessibilityReduceMotion
     @Environment(\.effectiveLyricsRefreshRate)
     private var effectiveLyricsRefreshRate
-    @Environment(PlayerStore.self) private var player
+    @EnvironmentObject private var player: PlayerStore
 
     let interlude: LyricInterlude
     let isVisible: Bool

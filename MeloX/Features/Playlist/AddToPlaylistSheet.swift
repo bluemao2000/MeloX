@@ -2,7 +2,7 @@ import SwiftUI
 
 struct AddToPlaylistSheet: View {
     @Environment(\.dismiss) private var dismiss
-    @Environment(LibraryStore.self) private var library
+    @EnvironmentObject private var library: LibraryStore
 
     let song: Song
 
@@ -16,7 +16,7 @@ struct AddToPlaylistSheet: View {
                 .navigationTitle("ui.playlists.add_to")
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
-                    ToolbarItem(placement: .topBarTrailing) {
+                    ToolbarItem(placement: .navigationBarTrailing) {
                         Button("ui.playlists.create.title", systemImage: "plus") { showsCreation = true }
                             .disabled(!library.isLoggedIn || addingToPlaylistID != nil)
                     }

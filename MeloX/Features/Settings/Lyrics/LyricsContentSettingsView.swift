@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct LyricsContentSettingsView: View {
-    @Environment(AppSettings.self) private var settings
+    @EnvironmentObject private var settings: AppSettings
 
     private var usesWordByWordPresentation: Bool {
         settings.lyricsWordByWord || settings.lyricsPseudoWordByWord
@@ -18,7 +18,6 @@ struct LyricsContentSettingsView: View {
     }
 
     var body: some View {
-        @Bindable var settings = settings
 
         Form {
             Section {

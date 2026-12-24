@@ -1,11 +1,9 @@
-import Observation
 import SwiftUI
 
 @MainActor
-@Observable
-final class MusicCollectionTrackLocator {
-    private(set) var request: Request?
-    private(set) var highlightedSongID: Int?
+final class MusicCollectionTrackLocator : ObservableObject {
+    @Published private(set) var request: Request?
+    @Published private(set) var highlightedSongID: Int?
 
     func locate(_ songID: Int) {
         request = Request(songID: songID)

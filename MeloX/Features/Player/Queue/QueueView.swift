@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct QueueView: View {
-    @Environment(PlayerStore.self) private var player
+    @EnvironmentObject private var player: PlayerStore
 
     var body: some View {
         List(Array(player.queue.enumerated()), id: \.element.id) { index, song in

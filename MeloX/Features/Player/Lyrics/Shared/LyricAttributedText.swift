@@ -2,11 +2,21 @@ import SwiftUI
 
 /// Keeps runtime lyric runs in one attributed string. Repeated Text interpolation
 /// nests localization work inside every character and stalls layout on long lines.
+///
+/// On iOS 16 there is no `TextRenderer` to consume the timing/placement
+/// attributes, so they stay in the `AttributedString` as
+/// `LyricTimingAttributeKey` / `LyricPlacementAttributeKey` values and the
+/// renderers bake per-run foreground colors from them at display time
+/// (`LyricGlowTextRenderer.styledText`, `LyricRomanizationTextRenderer`).
 struct LyricAttributedText {
-    private var content: AttributedString
+    private(set) var content: AttributedString
 
     init(verbatim source: String) {
         content = AttributedString(source)
+    }
+
+    init(content: AttributedString) {
+        self.content = content
     }
 
     mutating func append(_ fragment: Self) {
@@ -25,55 +35,18 @@ struct LyricAttributedText {
         return result
     }
 
+    /// Plain text without timing colors, for layout-stable rendering.
     var text: Text {
-        #if os(macOS)
-        if #unavailable(macOS 26) {
-            // macOS 15 supports nonlocalized Text concatenation, but cannot
-            // pass attributed-string keys to TextRenderer yet.
-            return content.runs.reduce(Text(verbatim: "")) { result, run in
-                var fragment = Text(verbatim: String(content[run.range].characters))
-                if let timing = run[LyricTimingAttributeKey.self] {
-                    fragment = fragment.customAttribute(timing)
-                }
-                if let placement = run[LyricPlacementAttributeKey.self] {
-                    fragment = fragment.customAttribute(placement)
-                }
-                return result + fragment
-            }
-        }
-        #endif
-        return Text(content)
+        Text(content)
     }
 }
 
-nonisolated private enum LyricTimingAttributeKey: AttributedStringKey {
-    typealias Value = LyricTimingTextAttribute
-    static let name = "MeloX.lyricTiming"
-}
-
-nonisolated private enum LyricPlacementAttributeKey: AttributedStringKey {
-    typealias Value = LyricRubyPlacementTextAttribute
-    static let name = "MeloX.lyricPlacement"
-}
-
-nonisolated private struct LyricAttributeScope: AttributeScope {
-    let timing: LyricTimingAttributeKey
-    let placement: LyricPlacementAttributeKey
-    let swiftUI: AttributeScopes.SwiftUIAttributes
-}
-
-@available(iOS 26, macOS 26, *)
-private struct LyricTextFormatting: AttributedTextFormattingDefinition {
-    var body: some AttributedTextFormattingDefinition<LyricAttributeScope> {}
-}
-
 extension View {
-    @ViewBuilder
+    /// Formerly registered the iOS 26 `AttributedTextFormattingDefinition`
+    /// that let custom attributes reach `TextRenderer`. On iOS 16 the
+    /// attributes are read directly from the `AttributedString`, so this
+    /// is a no-op kept for source compatibility with existing call sites.
     func lyricTextAttributes() -> some View {
-        if #available(iOS 26, macOS 26, *) {
-            attributedTextFormattingDefinition(LyricTextFormatting())
-        } else {
-            self
-        }
+        self
     }
 }

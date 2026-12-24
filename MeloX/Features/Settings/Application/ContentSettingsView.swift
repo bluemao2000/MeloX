@@ -1,11 +1,10 @@
 import SwiftUI
 
 struct ContentSettingsView: View {
-    @Environment(AppSettings.self) private var settings
+    @EnvironmentObject private var settings: AppSettings
 
     var body: some View {
-        @Bindable var settings = settings
-        @Bindable var recognition = settings.songRecognition
+        let recognition = settings.songRecognition
 
         Form {
             Section("ui.settings.content.section.discovery") {
@@ -21,14 +20,14 @@ struct ContentSettingsView: View {
             }
 
             Section {
-                Picker("ui.recognition.source", selection: $recognition.audioSource) {
+                Picker("ui.recognition.source", selection: $settings.songRecognition.audioSource) {
                     ForEach(SongRecognitionAudioSource.availableCases) { source in
                         Text(source.title).tag(source)
                     }
                 }
                 Picker(
                     "ui.settings.content.recognition_duration",
-                    selection: $recognition.duration
+                    selection: $settings.songRecognition.duration
                 ) {
                     ForEach(
                         SongRecognitionDuration.allCases

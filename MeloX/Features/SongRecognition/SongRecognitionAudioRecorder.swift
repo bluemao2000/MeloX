@@ -257,17 +257,12 @@ final class SongRecognitionAudioRecorder {
         source: SongRecognitionAudioSource,
         buffer: SongRecognitionCapturedAudioBuffer
     ) throws -> any SongRecognitionAudioCapture {
-        #if canImport(ScreenCaptureKit)
-        if #available(iOS 27, *) {
-            return SongRecognitionSystemAudioCapture(buffer: buffer, capturesSystemAudio: source == .systemAudio)
-        }
-        #endif
         guard source == .appAudio else { throw SongRecognitionRecordingError.captureUnavailable }
         return SongRecognitionAppAudioCapture(buffer: buffer)
     }
 
     private func ensureMicrophonePermission() async throws {
-        switch AVAudioApplication.shared.recordPermission {
+        switch AVAudioSession.sharedInstance().recordPermission {
         case .granted:
             return
         case .denied:
@@ -275,7 +270,7 @@ final class SongRecognitionAudioRecorder {
                 .microphonePermissionDenied
         case .undetermined:
             let granted = await withCheckedContinuation { continuation in
-                AVAudioApplication.requestRecordPermission { isGranted in
+                AVAudioSession.sharedInstance().requestRecordPermission { isGranted in
                     continuation.resume(returning: isGranted)
                 }
             }

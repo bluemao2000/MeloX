@@ -6,9 +6,8 @@ struct NowPlayingAppleMusicBackground: View {
     private static let lowPowerRenderDimension: CGFloat = 320
     private static let pinchTransitionDuration: TimeInterval = 0.4
 
-    @Environment(PlayerStore.self) private var player
-    @Environment(\.accessibilityDimFlashingLights)
-    private var accessibilityDimFlashingLights
+    @EnvironmentObject private var player: PlayerStore
+    private var accessibilityDimFlashingLights = false
     @Environment(\.accessibilityReduceMotion)
     private var accessibilityReduceMotion
     @Environment(\.colorScheme) private var colorScheme
@@ -73,25 +72,18 @@ struct NowPlayingAppleMusicBackground: View {
                     let time = animationTime(at: context.date)
                     let spectrum = effectiveSpectrum
                     let currentPinchMix = resolvedPinchMix(at: context.date)
-                    let shader = AppleMusicBackdropShader.combined(
-                        artwork: Image(uiImage: image),
-                        size: surfaceSize,
-                        time: time,
-                        spectrum: spectrum,
-                        saturation: saturation,
-                        blackScrimAlpha: colorScheme == .dark ? 0.5 : 0.35,
-                        motionIntensity: motionIntensity,
-                        pinchMix: currentPinchMix,
-                        meshIndex: meshIndex
-                    )
 
                     if isDownscaled {
-                        Color.white
+                        Image(uiImage: image)
+                            .resizable()
+                            .scaledToFill()
+                            .saturation(max(saturation, 0))
+                            .overlay(Color.black.opacity(colorScheme == .dark ? 0.5 : 0.35))
                             .frame(
                                 width: surfaceSize.width,
                                 height: surfaceSize.height
                             )
-                            .colorEffect(shader)
+                            .clipped()
                             .drawingGroup(opaque: true)
                             .scaleEffect(
                                 x: size.width / surfaceSize.width,
@@ -99,9 +91,13 @@ struct NowPlayingAppleMusicBackground: View {
                             )
                             .frame(width: size.width, height: size.height)
                     } else {
-                        Color.white
+                        Image(uiImage: image)
+                            .resizable()
+                            .scaledToFill()
+                            .saturation(max(saturation, 0))
+                            .overlay(Color.black.opacity(colorScheme == .dark ? 0.5 : 0.35))
                             .frame(width: size.width, height: size.height)
-                            .colorEffect(shader)
+                            .clipped()
                     }
                 }
                 .frame(width: size.width, height: size.height)

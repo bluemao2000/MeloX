@@ -2,9 +2,9 @@ import SwiftUI
 
 struct TrackRowView: View {
     @Environment(\.openMusicRoute) private var openMusicRoute
-    @Environment(PlayerStore.self) private var player
-    @Environment(LibraryStore.self) private var library
-    @Environment(DownloadStore.self) private var downloads
+    @EnvironmentObject private var player: PlayerStore
+    @EnvironmentObject private var library: LibraryStore
+    @EnvironmentObject private var downloads: DownloadStore
 
     let song: Song
     var index: Int?

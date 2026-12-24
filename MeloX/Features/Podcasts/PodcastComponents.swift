@@ -140,7 +140,7 @@ struct PodcastProgramListRow: View {
                         : "play.circle.fill"
                 )
                 .font(.title2)
-                .contentTransition(.symbolEffect(.replace))
+                .contentTransition(.opacity)
                 .frame(width: 36, height: 44)
                 .contentShape(.rect)
             }

@@ -2,7 +2,7 @@ import SwiftUI
 
 struct NowPlayingTabletPageSwitcher: View {
     @Environment(\.accessibilityReduceMotion) private var accessibilityReduceMotion
-    @Environment(PlayerStore.self) private var player
+    @EnvironmentObject private var player: PlayerStore
 
     @Binding var page: NowPlayingPage
     @Namespace private var selectionNamespace

@@ -1,55 +1,54 @@
 import AVFoundation
+import Combine
 import AVKit
 import CoreMedia
-import Observation
 import UIKit
 
 @MainActor
-@Observable
-final class FloatingLyricsController: NSObject {
-    private(set) var isSupported: Bool
-    private(set) var isPossible = false
-    private(set) var isActive = false
-    private(set) var restorationRequestID = 0
-    private(set) var errorMessage: String?
+final class FloatingLyricsController: NSObject , ObservableObject {
+    @Published private(set) var isSupported: Bool
+    @Published private(set) var isPossible = false
+    @Published private(set) var isActive = false
+    @Published private(set) var restorationRequestID = 0
+    @Published private(set) var errorMessage: String?
 
-    @ObservationIgnored
+
     private let player: PlayerStore
 
-    @ObservationIgnored
+
     private let settings: AppSettings
 
-    @ObservationIgnored
+
     private let lyricsStore: LyricsStore
 
-    @ObservationIgnored
+
     private let displayLayer = AVSampleBufferDisplayLayer()
 
-    @ObservationIgnored
+
     private let frameRenderer: FloatingLyricsFrameRenderer
 
-    @ObservationIgnored
+
     private let artworkLoader = FloatingLyricsArtworkLoader()
 
-    @ObservationIgnored
+
     private var pictureInPictureController: AVPictureInPictureController?
 
-    @ObservationIgnored
+
     private var playbackTimebase: CMTimebase?
 
-    @ObservationIgnored
+
     private weak var sourceHostLayer: CALayer?
 
-    @ObservationIgnored
+
     private var lastPresentation: FloatingLyricsPresentation?
 
-    @ObservationIgnored
+
     private var lastPlaybackState: PlaybackState?
 
-    @ObservationIgnored
+
     private var restorationCompletion: ((Bool) -> Void)?
 
-    @ObservationIgnored
+
     private var pictureInPictureStartTask: Task<Void, Never>?
 
     init(
@@ -241,8 +240,8 @@ final class FloatingLyricsController: NSObject {
         let presentation = makePresentation()
         guard force || presentation != lastPresentation else { return }
 
-        let sampleBufferRenderer = prepareSampleBufferRenderer()
-        guard sampleBufferRenderer.isReadyForMoreMediaData else {
+        prepareSampleBufferRenderer()
+        guard displayLayer.isReadyForMoreMediaData else {
             return
         }
 
@@ -263,7 +262,7 @@ final class FloatingLyricsController: NSObject {
             return
         }
 
-        sampleBufferRenderer.enqueue(sampleBuffer)
+        displayLayer.enqueue(sampleBuffer)
         lastPresentation = presentation
     }
 
@@ -295,26 +294,26 @@ final class FloatingLyricsController: NSObject {
 
             self.pictureInPictureStartTask = nil
             self.errorMessage = self.displayLayer
-                .sampleBufferRenderer
                 .error?
                 .localizedDescription
                 ?? L10n.string("ui.floating_lyrics.error.not_ready")
         }
     }
 
-    private func prepareSampleBufferRenderer()
-        -> AVSampleBufferVideoRenderer {
-        let renderer = displayLayer.sampleBufferRenderer
-        if renderer.status == .failed
-            || renderer.requiresFlushToResumeDecoding {
-            renderer.flush()
+    // iOS 16: AVSampleBufferDisplayLayer itself conforms to
+    // AVQueuedSampleBufferRendering (the separate
+    // AVSampleBufferVideoRenderer arrived in iOS 17), so enqueue /
+    // flush / status / error are called on the layer directly.
+    private func prepareSampleBufferRenderer() {
+        if displayLayer.status == .failed
+            || displayLayer.requiresFlushToResumeDecoding {
+            displayLayer.flush()
             lastPresentation = nil
         }
-        return renderer
     }
 
     private func resetSampleBufferRenderer() {
-        displayLayer.sampleBufferRenderer.flush()
+        displayLayer.flush()
         lastPresentation = nil
     }
 

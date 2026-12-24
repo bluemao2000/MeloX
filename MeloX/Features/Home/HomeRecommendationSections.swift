@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct HomeRecommendationSectionView: View {
-    @Environment(PlayerStore.self) private var player
+    @EnvironmentObject private var player: PlayerStore
 
     let section: HomeRecommendationSection
 

@@ -1,12 +1,12 @@
 import SwiftUI
 
 struct SearchView: View {
-    @Environment(NeteaseAPI.self) private var api
-    @Environment(PlayerStore.self) private var player
-    @Environment(LibraryStore.self) private var library
-    @Environment(AppSettings.self) private var settings
+    @EnvironmentObject private var api: NeteaseAPI
+    @EnvironmentObject private var player: PlayerStore
+    @EnvironmentObject private var library: LibraryStore
+    @EnvironmentObject private var settings: AppSettings
 
-    @Bindable var search: SearchTabState
+    @ObservedObject var search: SearchTabState
     @State private var resultCache = SearchResultCache()
     @State private var phase: LoadingPhase = .loaded
     @State private var songs: [Song] = []
@@ -34,7 +34,7 @@ struct SearchView: View {
         }
         .navigationTitle("ui.navigation.search")
         .toolbar {
-            ToolbarItem(placement: .topBarLeading) {
+            ToolbarItem(placement: .navigationBarLeading) {
                 Menu {
                     Picker("ui.sources.title", selection: $search.sourceID) {
                         Text("ui.common.netease_cloud_music").tag("")

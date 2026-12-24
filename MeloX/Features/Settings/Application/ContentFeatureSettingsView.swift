@@ -1,9 +1,9 @@
 import SwiftUI
 
 struct ContentFeatureSettingsView: View {
-    @Environment(AppSettings.self) private var settings
-    @Environment(LibraryStore.self) private var library
-    @Environment(PlayerStore.self) private var player
+    @EnvironmentObject private var settings: AppSettings
+    @EnvironmentObject private var library: LibraryStore
+    @EnvironmentObject private var player: PlayerStore
 
     var body: some View {
         Form {

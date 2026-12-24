@@ -22,7 +22,7 @@ struct PlaylistDetailContent: View {
     var onRemoveSong: ((Song) -> Void)?
     var highlightedSongID: Int?
 
-    @Environment(LibraryStore.self) private var library
+    @EnvironmentObject private var library: LibraryStore
     private var usesToplistLayout: Bool {
         toplistSummary != nil || playlist.isOfficialToplist
     }
@@ -249,7 +249,7 @@ private struct ToplistDetailHero: View {
     let isPreparingPlayback: Bool
     let onPlayAll: (Bool) async -> Void
 
-    @Environment(LibraryStore.self) private var library
+    @EnvironmentObject private var library: LibraryStore
     @Environment(\.musicCollectionDetailMetrics) private var detailMetrics
 
     @ViewBuilder
@@ -357,7 +357,7 @@ struct MusicCollectionPrimaryActions: View {
     let onToggleSaved: () -> Void
     let onPlayAll: ((Bool) async -> Void)?
 
-    @Environment(PlayerStore.self) private var player
+    @EnvironmentObject private var player: PlayerStore
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.musicCollectionDetailMetrics) private var detailMetrics
 

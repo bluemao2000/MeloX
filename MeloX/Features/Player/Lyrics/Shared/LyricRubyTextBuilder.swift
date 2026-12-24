@@ -4,7 +4,7 @@ import SwiftUI
 enum LyricRubyTextBuilder {
     static func romanizationText(
         from units: [LyricRubyPlacementUnit]
-    ) -> Text {
+    ) -> LyricAttributedText {
         units.reduce(into: LyricAttributedText(verbatim: "")) { result, unit in
             guard let romanization = unit.lyric.romanizationText else {
                 return
@@ -24,7 +24,7 @@ enum LyricRubyTextBuilder {
                 )
             )
             result.append(placedFragment)
-        }.text
+        }
     }
 
     static func hasTimedRomanization(

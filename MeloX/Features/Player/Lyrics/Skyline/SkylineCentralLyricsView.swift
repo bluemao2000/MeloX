@@ -112,7 +112,7 @@ struct SkylineCentralLyricsView: View {
 }
 
 private struct SkylineCentralLyricText: View, Animatable {
-    @Environment(AppSettings.self) private var settings
+    @EnvironmentObject private var settings: AppSettings
 
     let line: LyricLine
     let role: SkylineLyricRole

@@ -3,7 +3,7 @@ import SwiftUI
 struct LibraryAlbumsView: View {
     let searchQuery: String
 
-    @Environment(LibraryStore.self) private var library
+    @EnvironmentObject private var library: LibraryStore
 
     var body: some View {
         let query = normalizedLibrarySearchQuery(searchQuery)

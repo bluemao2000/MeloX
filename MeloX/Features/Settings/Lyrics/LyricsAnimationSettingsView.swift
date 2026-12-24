@@ -1,11 +1,10 @@
 import SwiftUI
 
 struct LyricsAnimationSettingsView: View {
-    @Environment(AppSettings.self) private var settings
+    @EnvironmentObject private var settings: AppSettings
 
     var body: some View {
-        @Bindable var settings = settings
-        @Bindable var appleMusicLyrics = settings.appleMusicLyrics
+        let appleMusicLyrics = settings.appleMusicLyrics
 
         Form {
             Section {

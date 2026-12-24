@@ -91,7 +91,7 @@ struct LyricMovementAnimationConfiguration: Equatable {
         case .durationBounce:
             presentationDuration = resolvedDuration / timeScale
         case let .physical(parameters):
-            let spring = Spring(
+            let spring = LyricSpringSolver(
                 mass: parameters.mass,
                 stiffness: parameters.stiffness,
                 damping: parameters.damping,
@@ -134,14 +134,14 @@ struct LyricMovementAnimationConfiguration: Equatable {
         )
     }
 
-    var resolvedSpring: Spring {
+    var resolvedSpring: LyricSpringSolver {
         switch springModel {
         case let .durationBounce(usesBounce, bounce):
             return usesBounce
-                ? Spring(duration: duration, bounce: bounce)
+                ? LyricSpringSolver(duration: duration, bounce: bounce)
                 : .snappy(duration: duration)
         case let .physical(parameters):
-            return Spring(
+            return LyricSpringSolver(
                 mass: parameters.mass,
                 stiffness: parameters.stiffness,
                 damping: parameters.damping,
@@ -155,16 +155,28 @@ struct LyricMovementAnimationConfiguration: Equatable {
 struct LyricMovementPresentation: Equatable {
     var offset: CGFloat
     let velocity: CGFloat
-    var spring: Spring?
+    var spring: LyricSpringSolver?
     var remaining: CGFloat = 0
 
     /// One sampled spring is sufficient even after repeated interruptions.
     func advanced(by seconds: TimeInterval) -> Self {
         guard let spring, seconds > 0 else { return self }
-        let displacement = spring.value(target: remaining, initialVelocity: velocity, time: seconds)
+        let displacement = CGFloat(
+            spring.value(
+                target: Double(remaining),
+                initialVelocity: Double(velocity),
+                time: seconds
+            )
+        )
         return Self(
             offset: offset + displacement,
-            velocity: spring.velocity(target: remaining, initialVelocity: velocity, time: seconds),
+            velocity: CGFloat(
+                spring.velocity(
+                    target: Double(remaining),
+                    initialVelocity: Double(velocity),
+                    time: seconds
+                )
+            ),
             spring: spring,
             remaining: remaining - displacement
         )

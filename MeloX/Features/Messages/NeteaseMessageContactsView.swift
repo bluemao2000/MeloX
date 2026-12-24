@@ -1,8 +1,8 @@
 import SwiftUI
 
 struct NeteaseMessageContactsView: View {
-    @Environment(NeteaseAPI.self) private var api
-    @Environment(LibraryStore.self) private var library
+    @EnvironmentObject private var api: NeteaseAPI
+    @EnvironmentObject private var library: LibraryStore
 
     @State private var contacts: [NeteaseMessageContact] = []
     @State private var searchQuery = ""

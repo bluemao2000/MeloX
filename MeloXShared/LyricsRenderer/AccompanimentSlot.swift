@@ -8,9 +8,9 @@ struct AccompanimentMotion {
         let velocity: Double
     }
 
-    private static let slotSpring = Spring(mass: 1, stiffness: 100, damping: 18)
-    private static let enterSpring = Spring(mass: 1, stiffness: 30, damping: 9)
-    private static let exitSpring = Spring(mass: 1, stiffness: 100 * .pi * .pi, damping: 20 * .pi)
+    private static let slotSpring = LyricSpringSolver(mass: 1, stiffness: 100, damping: 18)
+    private static let enterSpring = LyricSpringSolver(mass: 1, stiffness: 30, damping: 9)
+    private static let exitSpring = LyricSpringSolver(mass: 1, stiffness: 100 * .pi * .pi, damping: 20 * .pi)
 
     private let slot: Sample
     private let ink: Sample
@@ -46,7 +46,7 @@ struct AccompanimentMotion {
         guard let start else { return (slot, ink) }
         let elapsed = max(0, date.timeIntervalSince(start))
         let target = expanded ? 1.0 : 0.0
-        func advance(_ initial: Sample, spring: Spring) -> Sample {
+        func advance(_ initial: Sample, spring: LyricSpringSolver) -> Sample {
             guard elapsed < duration else { return Sample(position: target, velocity: 0) }
             let distance = target - initial.position
             return Sample(
@@ -79,6 +79,7 @@ struct AccompanimentSlot<Content: View>: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.effectiveLyricsRefreshRate) private var refreshRate
     @State private var motion: AccompanimentMotion
+    @State private var captionHeight: CGFloat = 0
     let expanded: Bool
     let before: Bool
     let anchor: UnitPoint
@@ -113,18 +114,26 @@ struct AccompanimentSlot<Content: View>: View {
                     let slot = min(1, max(0, sample.slot.position))
                     let ink = min(1, max(0, sample.ink.position))
                     let scale = restScale + (1 - restScale) * ink
+                    // iOS 16 has no `visualEffect`; capture the caption
+                    // height through `onGeometryChange` (compatibility
+                    // shim) and apply the same transform directly.
+                    let height = captionHeight
+                    let reserved = (height + spacing) * slot
+                    let room = reserved - height * scale
+                    let gap = min(spacing, max(0, room))
+                    let alpha = room < 0 ? 0 : min(ink, spacing > 0 ? 2 * room / spacing : 1)
                     AccompanimentLayout(progress: slot, spacing: spacing) {
-                        caption.visualEffect { effect, geometry in
-                            let height = geometry.size.height
-                            let reserved = (height + spacing) * slot
-                            let room = reserved - height * scale
-                            let gap = min(spacing, max(0, room))
-                            let alpha = room < 0 ? 0 : min(ink, spacing > 0 ? 2 * room / spacing : 1)
-                            return effect
-                                .scaleEffect(scale, anchor: anchor)
-                                .opacity(alpha)
-                                .offset(y: before ? reserved - gap - height : gap)
-                        }
+                        caption
+                            .onGeometryChange(for: CGFloat.self) { geometry in
+                                geometry.size.height
+                            } action: { measuredHeight in
+                                if abs(measuredHeight - captionHeight) > 0.5 {
+                                    captionHeight = measuredHeight
+                                }
+                            }
+                            .scaleEffect(scale, anchor: anchor)
+                            .opacity(alpha)
+                            .offset(y: before ? reserved - gap - height : gap)
                     }
                 }
                 .allowsHitTesting(false)

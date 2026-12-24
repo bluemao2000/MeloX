@@ -3,7 +3,7 @@ import SwiftUI
 struct AccountHomeView: View {
     let initialProfile: AccountProfile
 
-    @Environment(NeteaseAPI.self) private var api
+    @EnvironmentObject private var api: NeteaseAPI
     @Environment(\.colorScheme) private var systemColorScheme
     @Environment(\.accessibilityReduceMotion) private var accessibilityReduceMotion
 
@@ -81,7 +81,7 @@ struct AccountHomeView: View {
 
     @ToolbarContentBuilder
     private var accountToolbar: some ToolbarContent {
-        ToolbarItemGroup(placement: .topBarTrailing) {
+        ToolbarItemGroup(placement: .navigationBarTrailing) {
             ShareLink(item: homepageURL) {
                 Image(systemName: "square.and.arrow.up")
             }

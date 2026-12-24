@@ -1,37 +1,36 @@
 import Foundation
-import Observation
+import Combine
 
 @MainActor
-@Observable
-final class CloudMusicStore {
-    private(set) var items: [CloudSong] = []
-    private(set) var phase: LoadingPhase = .loaded
-    private(set) var totalCount = 0
-    private(set) var usedSize: Int64 = 0
-    private(set) var maxSize: Int64 = 0
-    private(set) var hasMore = false
-    private(set) var isLoadingMore = false
-    private(set) var loadMoreError: String?
-    private(set) var isUploading = false
-    private(set) var deletingSongIDs: Set<Int> = []
-    private(set) var errorMessage: String?
+final class CloudMusicStore : ObservableObject {
+    @Published private(set) var items: [CloudSong] = []
+    @Published private(set) var phase: LoadingPhase = .loaded
+    @Published private(set) var totalCount = 0
+    @Published private(set) var usedSize: Int64 = 0
+    @Published private(set) var maxSize: Int64 = 0
+    @Published private(set) var hasMore = false
+    @Published private(set) var isLoadingMore = false
+    @Published private(set) var loadMoreError: String?
+    @Published private(set) var isUploading = false
+    @Published private(set) var deletingSongIDs: Set<Int> = []
+    @Published private(set) var errorMessage: String?
 
-    @ObservationIgnored
+
     private let api: NeteaseAPI
 
-    @ObservationIgnored
+
     private let settings: AppSettings
 
-    @ObservationIgnored
+
     private var loadedCookie: String?
 
-    @ObservationIgnored
+
     private var refreshingCookie: String?
 
-    @ObservationIgnored
+
     private var pageLoadTask: Task<Void, Never>?
 
-    @ObservationIgnored
+
     private var pageLoadID: UUID?
 
     private let pageSize = 200

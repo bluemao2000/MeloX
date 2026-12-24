@@ -1,11 +1,11 @@
 import SwiftUI
 
 struct FloatingLyricsSettingsView: View {
-    @Environment(AppSettings.self) private var settings
-    @Environment(FloatingLyricsController.self) private var floatingLyrics
+    @EnvironmentObject private var settings: AppSettings
+    @EnvironmentObject private var floatingLyrics: FloatingLyricsController
 
     var body: some View {
-        @Bindable var preferences = settings.floatingLyrics
+        let preferences = settings.floatingLyrics
 
         Form {
             Section {
@@ -16,25 +16,25 @@ struct FloatingLyricsSettingsView: View {
                         : L10n.string("ui.common.unsupported")
                 )
 
-                Toggle("ui.settings.floating_lyrics.player_button", isOn: $preferences.showsPlayerButton)
+                Toggle("ui.settings.floating_lyrics.player_button", isOn: $settings.floatingLyrics.showsPlayerButton)
                 if !preferences.showsPlayerButton {
-                    Toggle("ui.settings.floating_lyrics.airplay_slot", isOn: $preferences.movesAirPlay)
+                    Toggle("ui.settings.floating_lyrics.airplay_slot", isOn: $settings.floatingLyrics.movesAirPlay)
                 }
             }
 
             Section {
                 Toggle(
                     "ui.settings.floating_lyrics.show_translation",
-                    isOn: $preferences.showsTranslation
+                    isOn: $settings.floatingLyrics.showsTranslation
                 )
                 Toggle(
                     "ui.settings.floating_lyrics.show_next",
-                    isOn: $preferences.showsNextLine
+                    isOn: $settings.floatingLyrics.showsNextLine
                 )
 
                 VStack(alignment: .leading, spacing: 8) {
                     LabeledContent("ui.settings.floating_lyrics.opacity", value: L10n.percent(preferences.backgroundOpacity))
-                    Slider(value: $preferences.backgroundOpacity, in: 0...1, step: 0.05)
+                    Slider(value: $settings.floatingLyrics.backgroundOpacity, in: 0...1, step: 0.05)
                         .accessibilityLabel("ui.settings.floating_lyrics.opacity")
                 }
 
@@ -44,7 +44,7 @@ struct FloatingLyricsSettingsView: View {
                         value: L10n.percent(preferences.fontScale)
                     )
                     Slider(
-                        value: $preferences.fontScale,
+                        value: $settings.floatingLyrics.fontScale,
                         in: FloatingLyricsPreferences.fontScaleRange,
                         step: 0.05
                     )

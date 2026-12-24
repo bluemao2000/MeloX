@@ -1,8 +1,8 @@
 import SwiftUI
 
 struct NowPlayingLyricSynchronizer: View {
-    @Environment(PlayerStore.self) private var player
-    @Environment(AppSettings.self) private var settings
+    @EnvironmentObject private var player: PlayerStore
+    @EnvironmentObject private var settings: AppSettings
 
     let lyrics: [LyricLine]
     @Binding var highlightedLyricID: LyricLine.ID?

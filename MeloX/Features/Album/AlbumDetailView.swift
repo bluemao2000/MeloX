@@ -5,11 +5,11 @@ struct AlbumDetailView: View {
     let id: Int
     private let initialAlbum: Album
 
-    @Environment(NeteaseAPI.self) private var api
-    @Environment(LibraryStore.self) private var library
-    @Environment(PlayerStore.self) private var player
-    @Environment(DownloadStore.self) private var downloads
-    @Environment(AppSettings.self) private var settings
+    @EnvironmentObject private var api: NeteaseAPI
+    @EnvironmentObject private var library: LibraryStore
+    @EnvironmentObject private var player: PlayerStore
+    @EnvironmentObject private var downloads: DownloadStore
+    @EnvironmentObject private var settings: AppSettings
     @Environment(\.colorScheme) private var systemColorScheme
     @Environment(\.accessibilityReduceMotion) private var accessibilityReduceMotion
     @Environment(\.setTabViewBottomAccessorySuppressed)
@@ -25,8 +25,8 @@ struct AlbumDetailView: View {
     @State private var artworkPalette: ArtworkDetailPalette?
     @State private var blurredBackdropImage: CGImage?
     @State private var searchQuery = ""
-    @State private var trackLocator = MusicCollectionTrackLocator()
-    @State private var downloadCoordinator =
+    @StateObject private var trackLocator = MusicCollectionTrackLocator()
+    @StateObject private var downloadCoordinator =
         MusicCollectionDownloadCoordinator()
 
     init(context: AlbumRouteContext) {
@@ -231,7 +231,7 @@ struct AlbumDetailView: View {
 
     @ToolbarContentBuilder
     private var albumToolbar: some ToolbarContent {
-        ToolbarItemGroup(placement: .topBarTrailing) {
+        ToolbarItemGroup(placement: .navigationBarTrailing) {
             if downloadsEnabled,
                downloadCoordinator.isPreparing {
                 ProgressView()

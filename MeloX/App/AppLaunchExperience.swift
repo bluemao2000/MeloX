@@ -8,8 +8,8 @@ extension View {
 
 private struct AppLaunchExperienceModifier: ViewModifier {
     @Environment(\.openURL) private var openURL
-    @Environment(AppSettings.self) private var settings
-    @Environment(AppReleaseNotesStore.self) private var releaseNotes
+    @EnvironmentObject private var settings: AppSettings
+    @EnvironmentObject private var releaseNotes: AppReleaseNotesStore
 
     @State private var didHandleLaunch = false
     @State private var didContinueLaunchExperience = false

@@ -260,7 +260,7 @@ private struct PodcastProgramContent: View {
     let onRetry: () -> Void
     let onLoadMore: () async -> Void
 
-    @Environment(PlayerStore.self) private var player
+    @EnvironmentObject private var player: PlayerStore
 
     var body: some View {
         VStack(spacing: 0) {

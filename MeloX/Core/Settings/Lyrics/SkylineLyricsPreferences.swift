@@ -1,9 +1,8 @@
 import Foundation
-import Observation
+import Combine
 
 @MainActor
-@Observable
-final class SkylineLyricsPreferences {
+final class SkylineLyricsPreferences : ObservableObject {
     private enum Key {
         static let keepsScreenAwake = "skylineKeepsScreenAwake"
         static let currentLyricFontSize = "skylineCurrentLyricFontSize"
@@ -38,15 +37,15 @@ final class SkylineLyricsPreferences {
         static let ambientDrift = 1.0
     }
 
-    var keepsScreenAwake: Bool {
+    @Published var keepsScreenAwake: Bool {
         didSet { defaults.set(keepsScreenAwake, forKey: Key.keepsScreenAwake) }
     }
 
-    var currentLyricFontSize: Double {
+    @Published var currentLyricFontSize: Double {
         didSet { defaults.set(currentLyricFontSize, forKey: Key.currentLyricFontSize) }
     }
 
-    var currentLyricMaximumScale: Double {
+    @Published var currentLyricMaximumScale: Double {
         didSet {
             defaults.set(
                 currentLyricMaximumScale,
@@ -55,27 +54,27 @@ final class SkylineLyricsPreferences {
         }
     }
 
-    var nextLyricFontSize: Double {
+    @Published var nextLyricFontSize: Double {
         didSet { defaults.set(nextLyricFontSize, forKey: Key.nextLyricFontSize) }
     }
 
-    var currentLyricsSpacing: Double {
+    @Published var currentLyricsSpacing: Double {
         didSet { defaults.set(currentLyricsSpacing, forKey: Key.currentLyricsSpacing) }
     }
 
-    var currentLyricsWidth: Double {
+    @Published var currentLyricsWidth: Double {
         didSet { defaults.set(currentLyricsWidth, forKey: Key.currentLyricsWidth) }
     }
 
-    var nextLyricOpacity: Double {
+    @Published var nextLyricOpacity: Double {
         didSet { defaults.set(nextLyricOpacity, forKey: Key.nextLyricOpacity) }
     }
 
-    var ambientFontSize: Double {
+    @Published var ambientFontSize: Double {
         didSet { defaults.set(ambientFontSize, forKey: Key.ambientFontSize) }
     }
 
-    var ambientMaximumCharacters: Int {
+    @Published var ambientMaximumCharacters: Int {
         didSet {
             defaults.set(
                 ambientMaximumCharacters,
@@ -84,7 +83,7 @@ final class SkylineLyricsPreferences {
         }
     }
 
-    var ambientMaximumVisibleTexts: Int {
+    @Published var ambientMaximumVisibleTexts: Int {
         didSet {
             defaults.set(
                 ambientMaximumVisibleTexts,
@@ -93,23 +92,23 @@ final class SkylineLyricsPreferences {
         }
     }
 
-    var ambientOpacity: Double {
+    @Published var ambientOpacity: Double {
         didSet { defaults.set(ambientOpacity, forKey: Key.ambientOpacity) }
     }
 
-    var ambientBlur: Double {
+    @Published var ambientBlur: Double {
         didSet { defaults.set(ambientBlur, forKey: Key.ambientBlur) }
     }
 
-    var ambientMaximumTilt: Double {
+    @Published var ambientMaximumTilt: Double {
         didSet { defaults.set(ambientMaximumTilt, forKey: Key.ambientMaximumTilt) }
     }
 
-    var ambientDrift: Double {
+    @Published var ambientDrift: Double {
         didSet { defaults.set(ambientDrift, forKey: Key.ambientDrift) }
     }
 
-    @ObservationIgnored
+
     private let defaults: UserDefaults
 
     init(defaults: UserDefaults = .standard) {

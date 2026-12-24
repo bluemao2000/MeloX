@@ -1,16 +1,15 @@
 import Foundation
-import Observation
+import Combine
 
 @MainActor
-@Observable
-final class MusicSourceLibrary {
+final class MusicSourceLibrary : ObservableObject {
     static let shared = MusicSourceLibrary()
-    private(set) var packages: [MusicSourcePackage] = []
-    private(set) var disabled = Set(UserDefaults.standard.stringArray(forKey: "disabledMusicSources") ?? [])
+    @Published private(set) var packages: [MusicSourcePackage] = []
+    @Published private(set) var disabled = Set(UserDefaults.standard.stringArray(forKey: "disabledMusicSources") ?? [])
     private let directory = URL.applicationSupportDirectory.appending(path: "MusicSources")
-    private(set) var builtInDigests: Set<String> = []
+    @Published private(set) var builtInDigests: Set<String> = []
 
-    private var revisions: [String: UUID] = [:]
+    @Published private var revisions: [String: UUID] = [:]
 
     func revision(for package: MusicSourcePackage) throws -> UUID? {
         guard enabled.contains(where: { $0.digest == package.digest }) else { throw MusicSourceError("MISSING_PROVIDER") }

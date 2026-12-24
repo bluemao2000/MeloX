@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct ListenTogetherNowPlayingBadge: View {
-    @Environment(ListenTogetherStore.self) private var listenTogether
+    @EnvironmentObject private var listenTogether: ListenTogetherStore
 
     @State private var showsMembers = false
 

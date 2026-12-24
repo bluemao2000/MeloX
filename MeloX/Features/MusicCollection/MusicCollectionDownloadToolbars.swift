@@ -44,7 +44,7 @@ struct MusicCollectionDownloadSelectionToolbar: ToolbarContent {
 
     @ToolbarContentBuilder
     var body: some ToolbarContent {
-        ToolbarItem(placement: .topBarTrailing) {
+        ToolbarItem(placement: .navigationBarTrailing) {
             Button("ui.common.done") {
                 withAnimation(.easeInOut(duration: 0.2)) {
                     coordinator.finishSelection()

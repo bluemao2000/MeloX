@@ -1,12 +1,11 @@
-import Observation
 import UIKit
+import Combine
 
 @MainActor
-@Observable
-final class LyricShareSelectionStore {
+final class LyricShareSelectionStore : ObservableObject {
     let presentation: LyricSharePresentation
-    private(set) var selection: LyricsSelectionManager
-    var artwork: UIImage?
+    @Published private(set) var selection: LyricsSelectionManager
+    @Published var artwork: UIImage?
 
     init(presentation: LyricSharePresentation) {
         self.presentation = presentation

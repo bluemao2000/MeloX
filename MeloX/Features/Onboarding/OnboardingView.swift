@@ -12,8 +12,8 @@ private enum OnboardingSheet: String, Identifiable {
 }
 
 struct OnboardingView: View {
-    @Environment(AppSettings.self) private var settings
-    @Environment(LibraryStore.self) private var library
+    @EnvironmentObject private var settings: AppSettings
+    @EnvironmentObject private var library: LibraryStore
 
     @State private var path: [OnboardingRoute]
     @State private var presentedSheet: OnboardingSheet?
@@ -71,15 +71,6 @@ struct OnboardingView: View {
         }
     }
 }
-
-#Preview("Welcome") {
-    OnboardingPreview(startsAtAccount: false)
-}
-
-#Preview("NetEase Sign In") {
-    OnboardingPreview(startsAtAccount: true)
-}
-
 private struct OnboardingPreview: View {
     let startsAtAccount: Bool
     let settings: AppSettings
@@ -100,8 +91,8 @@ private struct OnboardingPreview: View {
 
     var body: some View {
         OnboardingView(startsAtAccount: startsAtAccount)
-            .environment(settings)
-            .environment(library)
+            .environmentObject(settings)
+            .environmentObject(library)
             .tint(.red)
     }
 }

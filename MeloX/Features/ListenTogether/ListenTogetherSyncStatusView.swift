@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct ListenTogetherSyncStatusView: View {
-    @Environment(ListenTogetherStore.self) private var listenTogether
+    @EnvironmentObject private var listenTogether: ListenTogetherStore
 
     @State private var isRefreshing = false
 

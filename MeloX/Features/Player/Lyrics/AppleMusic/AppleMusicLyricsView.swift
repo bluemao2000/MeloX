@@ -70,8 +70,8 @@ struct AppleMusicLyricsView: View {
     @Environment(\.accessibilityReduceMotion) private var accessibilityReduceMotion
     @Environment(\.colorSchemeContrast) private var colorSchemeContrast
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
-    @Environment(PlayerStore.self) private var player
-    @Environment(AppSettings.self) private var settings
+    @EnvironmentObject private var player: PlayerStore
+    @EnvironmentObject private var settings: AppSettings
 
     let lyrics: [LyricLine]
     let errorMessage: String?
@@ -94,6 +94,9 @@ struct AppleMusicLyricsView: View {
     @State private var activePlaybackLyricIDs: Set<LyricLine.ID> = []
 
     @State private var scrollPositionID: LyricLine.ID?
+    // iOS 16 has no `scrollPosition(id:anchor:)` (iOS 17); programmatic
+    // scrolls are issued as requests consumed by `ScrollViewReader`.
+    @State private var scrollRequest: LyricScrollRequest?
     @State private var isBrowsingLyrics = false
     @State private var browsingGeneration = 0
     @State private var followRequest: LyricFollowRequest?
@@ -662,17 +665,61 @@ struct AppleMusicLyricsView: View {
         .id(line.id)
     }
 
+    /// Records the scroll target and, for a non-nil target, issues a
+    /// scroll request that `lyricScrollPresentation`'s `ScrollViewReader`
+    /// performs. Replaces writes through the iOS 17 `scrollPosition`
+    /// binding; unlike that binding, manual browsing no longer updates
+    /// `scrollPositionID`, it only reflects programmatic focus.
+    private func requestScroll(
+        to id: LyricLine.ID?,
+        animation: Animation? = nil
+    ) {
+        scrollPositionID = id
+        guard let id else { return }
+        scrollRequest = LyricScrollRequest(
+            id: id,
+            animation: animation,
+            revision: (scrollRequest?.revision ?? 0) + 1
+        )
+    }
+
     private func lyricScrollPresentation<Content: View>(
         _ content: Content,
         context: LyricScrollPresentationContext
     ) -> some View {
-        content
+        ScrollViewReader { proxy in
+            content
             .scrollIndicators(.hidden)
             .scrollClipDisabled()
-            .scrollPosition(
-                id: $scrollPositionID,
-                anchor: UnitPoint(x: 0.5, y: context.focusPosition)
-            )
+            .onAppear {
+                if let scrollPositionID {
+                    proxy.scrollTo(
+                        scrollPositionID,
+                        anchor: UnitPoint(
+                            x: 0.5,
+                            y: context.focusPosition
+                        )
+                    )
+                }
+            }
+            .onChange(of: scrollRequest?.revision) { _ in
+                guard let scrollRequest else { return }
+                let anchor = UnitPoint(
+                    x: 0.5,
+                    y: context.focusPosition
+                )
+                if let animation = scrollRequest.animation {
+                    withAnimation(animation) {
+                        proxy.scrollTo(scrollRequest.id, anchor: anchor)
+                    }
+                } else {
+                    var transaction = Transaction(animation: nil)
+                    transaction.disablesAnimations = true
+                    withTransaction(transaction) {
+                        proxy.scrollTo(scrollRequest.id, anchor: anchor)
+                    }
+                }
+            }
             .retainingLyricRows(height: context.viewportSize.height)
             .transaction { transaction in
                 if isPreparingInitialFocus {
@@ -720,6 +767,7 @@ struct AppleMusicLyricsView: View {
                         + context.horizontalVisualOverflow * 2
                 )
             }
+        }
     }
 
     private func lyricScrollInteractions<Content: View>(
@@ -2181,9 +2229,8 @@ struct AppleMusicLyricsView: View {
             destinationOffsetsByID: destinationOffsets
         )
 
-        // Manual browsing updates `$scrollPositionID` continuously. If the
-        // tapped row already matches `scrollPositionID`, clear it first so the
-        // ScrollView actually commits a scroll to the focus anchor.
+        // If the tapped row already matches `scrollPositionID`, clear it
+        // first so the focus change below is observable as a new target.
         if scrollPositionID == highlightedLyricID {
             var resetScrollTransaction = Transaction(animation: nil)
             resetScrollTransaction.disablesAnimations = true
@@ -2200,7 +2247,7 @@ struct AppleMusicLyricsView: View {
             retainedCascadeLyrics = retainedLyrics
             lyricMovementOffsetByID = preparedMovementOffsets
             lyricMovementTransition = preparedMovementTransition
-            scrollPositionID = highlightedLyricID
+            requestScroll(to: highlightedLyricID)
         }
 
         let preparedFrame = await waitForPreparedFocus(
@@ -2520,14 +2567,13 @@ struct AppleMusicLyricsView: View {
             for: id,
             in: lyrics
         )
-        withAnimation(
-            accessibilityReduceMotion
-                ? nil
-                : lyricLineChangeAnimation(
-                    fallback: .smooth(duration: fallbackDuration)
-                )
-        ) {
-            scrollPositionID = id
+        let scrollAnimation: Animation? = accessibilityReduceMotion
+            ? nil
+            : lyricLineChangeAnimation(
+                fallback: .smooth(duration: fallbackDuration)
+            )
+        withAnimation(scrollAnimation) {
+            requestScroll(to: id, animation: scrollAnimation)
             visualCascadeFocusLyricID = id
         }
         await waitForFocusAlignment(
@@ -3049,8 +3095,8 @@ struct AppleMusicLyricsView: View {
         _ interlude: LyricInterlude,
         animated: Bool
     ) {
-        let update = {
-            scrollPositionID = interlude.id
+        let update = { (animation: Animation?) in
+            requestScroll(to: interlude.id, animation: animation)
             visualCascadeFocusLyricID = nil
             lyricMovementOffsetByID.removeAll()
             lyricMovementTransition = nil
@@ -3063,17 +3109,17 @@ struct AppleMusicLyricsView: View {
               scrollPositionID != interlude.id else {
             var transaction = Transaction(animation: nil)
             transaction.disablesAnimations = true
-            withTransaction(transaction, update)
+            withTransaction(transaction) { update(nil) }
             startFocusColorTransition(to: nil)
             return
         }
 
-        withAnimation(
-            lyricLineChangeAnimation(
-                fallback: .smooth(duration: 0.3)
-            ),
-            update
+        let scrollAnimation = lyricLineChangeAnimation(
+            fallback: .smooth(duration: 0.3)
         )
+        withAnimation(scrollAnimation) {
+            update(scrollAnimation)
+        }
         startFocusColorTransition(to: nil)
     }
 
@@ -3081,7 +3127,7 @@ struct AppleMusicLyricsView: View {
         var transaction = Transaction(animation: nil)
         transaction.disablesAnimations = true
         withTransaction(transaction) {
-            scrollPositionID = id
+            requestScroll(to: id)
             visualCascadeFocusLyricID = id
             lyricMovementOffsetByID = focusedLineFollowingOffsets(for: id)
             lyricMovementTransition = nil
@@ -3441,7 +3487,7 @@ struct AppleMusicLyricsView: View {
         transaction.disablesAnimations = true
         withTransaction(transaction) {
             isBrowsingLyrics = false
-            scrollPositionID = focusID
+            requestScroll(to: focusID)
             visualHighlightedLyricID = visualFocusID
             lyricFocusColorTransition = nil
             visualCascadeFocusLyricID = visualFocusID
@@ -3602,24 +3648,20 @@ struct AppleMusicLyricsView: View {
     }
 
     private func moveFocus(to id: LyricLine.ID, animated: Bool) {
-        let update = {
-            scrollPositionID = id
-        }
-
         if animated, !accessibilityReduceMotion {
             let fallbackDuration =
                 LyricPlaybackTimeline.focusAnimationDuration(
                     for: id,
                     in: lyrics
                 )
-            withAnimation(
-                lyricLineChangeAnimation(
-                    fallback: .smooth(duration: fallbackDuration)
-                ),
-                update
+            let scrollAnimation = lyricLineChangeAnimation(
+                fallback: .smooth(duration: fallbackDuration)
             )
+            withAnimation(scrollAnimation) {
+                requestScroll(to: id, animation: scrollAnimation)
+            }
         } else {
-            update()
+            requestScroll(to: id)
         }
     }
 
@@ -3697,6 +3739,12 @@ private struct LyricFocusMovementTrigger: Hashable {
     let isActive: Bool
     let isBrowsingLyrics: Bool
     let playbackFocusRequestGeneration: Int
+}
+
+private struct LyricScrollRequest {
+    let id: LyricLine.ID
+    let animation: Animation?
+    let revision: Int
 }
 
 private struct LyricFollowRequest: Hashable {

@@ -4,8 +4,8 @@ struct NeteasePrivateMessageView: View {
     let resource: NeteaseShareResource
 
     @Environment(\.dismiss) private var dismiss
-    @Environment(NeteaseAPI.self) private var api
-    @Environment(LibraryStore.self) private var library
+    @EnvironmentObject private var api: NeteaseAPI
+    @EnvironmentObject private var library: LibraryStore
 
     @State private var contacts: [NeteaseMessageContact] = []
     @State private var selectedContactIDs: Set<Int> = []

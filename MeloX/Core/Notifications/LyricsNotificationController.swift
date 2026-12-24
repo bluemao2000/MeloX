@@ -1,5 +1,5 @@
 import Foundation
-import Observation
+import Combine
 import UIKit
 import UserNotifications
 
@@ -9,39 +9,38 @@ private enum LyricsNotificationPendingAction {
 }
 
 @MainActor
-@Observable
-final class LyricsNotificationController {
-    private(set) var authorizationStatus:
+final class LyricsNotificationController : ObservableObject {
+    @Published private(set) var authorizationStatus:
         LyricsNotificationAuthorizationStatus = .notDetermined
-    private(set) var isRequestingAuthorization = false
-    private(set) var lastErrorDescription: String?
+    @Published private(set) var isRequestingAuthorization = false
+    @Published private(set) var lastErrorDescription: String?
 
-    @ObservationIgnored
+
     private let preferences: LyricsNotificationPreferences
 
-    @ObservationIgnored
+
     private let notificationCenter: UNUserNotificationCenter
 
-    @ObservationIgnored
+
     private let notificationDelegate:
         LyricsNotificationCenterDelegate
 
-    @ObservationIgnored
+
     private let artworkStore =
         LyricsNotificationArtworkStore()
 
-    @ObservationIgnored
+
     private var pendingAction:
         LyricsNotificationPendingAction?
 
-    @ObservationIgnored
+
     private var publicationWorker: Task<Void, Never>?
 
-    @ObservationIgnored
+
     private var lastPublicationKey:
         LyricsNotificationPublicationKey?
 
-    @ObservationIgnored
+
     private var isSynchronizedAsCleared = false
 
     init(

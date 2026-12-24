@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct CustomLyricsSettingsSection: View {
-    @Bindable var settings: AppSettings
+    @ObservedObject var settings: AppSettings
     @State private var editing: CustomLyricsSource?
 
     var body: some View {

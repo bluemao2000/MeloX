@@ -1,5 +1,5 @@
 import Foundation
-import Observation
+import Combine
 
 nonisolated enum AudioEqualizerBand: Int, CaseIterable, Identifiable, Sendable {
     case hz31
@@ -143,8 +143,7 @@ nonisolated enum AudioEqualizerPreset: String, CaseIterable, Identifiable, Senda
 }
 
 @MainActor
-@Observable
-final class AudioEqualizerPreferences {
+final class AudioEqualizerPreferences : ObservableObject {
     nonisolated static let preampRange = -12.0...6.0
     nonisolated static let bandGainRange = -12.0...12.0
 
@@ -155,15 +154,15 @@ final class AudioEqualizerPreferences {
         static let bandGains = "melox.equalizer.bandGains"
     }
 
-    var isEnabled: Bool {
+    @Published var isEnabled: Bool {
         didSet {
             defaults.set(isEnabled, forKey: Key.isEnabled)
         }
     }
 
-    private(set) var selectedPreset: AudioEqualizerPreset
-    private(set) var preamp: Double
-    private(set) var bandGains: [Double]
+    @Published private(set) var selectedPreset: AudioEqualizerPreset
+    @Published private(set) var preamp: Double
+    @Published private(set) var bandGains: [Double]
 
     var configuration: AudioEqualizerConfiguration {
         AudioEqualizerConfiguration(
@@ -177,7 +176,7 @@ final class AudioEqualizerPreferences {
         isEnabled ? selectedPreset.title : L10n.string("ui.common.off")
     }
 
-    @ObservationIgnored
+
     private let defaults: UserDefaults
 
     init(defaults: UserDefaults = .standard) {

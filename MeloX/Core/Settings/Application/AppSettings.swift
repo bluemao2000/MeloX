@@ -1,9 +1,8 @@
 import Foundation
-import Observation
+import Combine
 
 @MainActor
-@Observable
-final class AppSettings {
+final class AppSettings : ObservableObject {
     static let defaultPlayerVolumeControlMode: PlayerVolumeControlMode = .system
     static let defaultPlayerBackgroundStyle: PlayerBackgroundStyle =
         .appleMusicBackdrop
@@ -276,7 +275,7 @@ final class AppSettings {
         static let automaticCacheQuality = "automaticCacheQuality"
     }
 
-    var hasCompletedOnboarding: Bool {
+    @Published var hasCompletedOnboarding: Bool {
         didSet {
             defaults.set(
                 hasCompletedOnboarding,
@@ -285,27 +284,27 @@ final class AppSettings {
         }
     }
 
-    var cookie: String {
+    @Published var cookie: String {
         didSet { defaults.set(cookie, forKey: Key.cookie) }
     }
 
-    var automaticallyCachesPageContent: Bool {
+    @Published var automaticallyCachesPageContent: Bool {
         didSet {
             defaults.set(automaticallyCachesPageContent, forKey: Key.automaticallyCachesPageContent)
         }
     }
 
-    var compactHomeQuickActions: Bool {
+    @Published var compactHomeQuickActions: Bool {
         didSet {
             defaults.set(compactHomeQuickActions, forKey: Key.compactHomeQuickActions)
         }
     }
 
-    var quality: MusicQuality {
+    @Published var quality: MusicQuality {
         didSet { defaults.set(quality.rawValue, forKey: Key.quality) }
     }
 
-    var cellularQuality: MusicQuality {
+    @Published var cellularQuality: MusicQuality {
         didSet {
             defaults.set(
                 cellularQuality.rawValue,
@@ -314,7 +313,7 @@ final class AppSettings {
         }
     }
 
-    var playerVolumeControlMode: PlayerVolumeControlMode {
+    @Published var playerVolumeControlMode: PlayerVolumeControlMode {
         didSet {
             defaults.set(
                 playerVolumeControlMode.rawValue,
@@ -323,11 +322,11 @@ final class AppSettings {
         }
     }
 
-    var systemFavoriteCommandEnabled: Bool {
+    @Published var systemFavoriteCommandEnabled: Bool {
         didSet { defaults.set(systemFavoriteCommandEnabled, forKey: Key.systemFavoriteCommandEnabled) }
     }
 
-    var lockScreenFullScreenArtworkEnabled: Bool {
+    @Published var lockScreenFullScreenArtworkEnabled: Bool {
         didSet {
             defaults.set(
                 lockScreenFullScreenArtworkEnabled,
@@ -336,7 +335,7 @@ final class AppSettings {
         }
     }
 
-    var systemNowPlayingLyricsEnabled: Bool {
+    @Published var systemNowPlayingLyricsEnabled: Bool {
         didSet {
             defaults.set(
                 systemNowPlayingLyricsEnabled,
@@ -345,7 +344,7 @@ final class AppSettings {
         }
     }
 
-    var systemNowPlayingLyricsTitleFormat: String {
+    @Published var systemNowPlayingLyricsTitleFormat: String {
         didSet {
             defaults.set(
                 systemNowPlayingLyricsTitleFormat,
@@ -354,7 +353,7 @@ final class AppSettings {
         }
     }
 
-    var systemNowPlayingLyricsSubtitleFormat: String {
+    @Published var systemNowPlayingLyricsSubtitleFormat: String {
         didSet {
             defaults.set(
                 systemNowPlayingLyricsSubtitleFormat,
@@ -363,7 +362,7 @@ final class AppSettings {
         }
     }
 
-    var lyricsLiveActivityEnabled: Bool {
+    @Published var lyricsLiveActivityEnabled: Bool {
         didSet {
             defaults.set(
                 lyricsLiveActivityEnabled,
@@ -372,7 +371,7 @@ final class AppSettings {
         }
     }
 
-    var lyricsLiveActivityTitleFormat: String {
+    @Published var lyricsLiveActivityTitleFormat: String {
         didSet {
             defaults.set(
                 lyricsLiveActivityTitleFormat,
@@ -381,7 +380,7 @@ final class AppSettings {
         }
     }
 
-    var lyricsLiveActivitySubtitleFormat: String {
+    @Published var lyricsLiveActivitySubtitleFormat: String {
         didSet {
             defaults.set(
                 lyricsLiveActivitySubtitleFormat,
@@ -390,7 +389,7 @@ final class AppSettings {
         }
     }
 
-    var lyricsLiveActivityCompactFormat: String {
+    @Published var lyricsLiveActivityCompactFormat: String {
         didSet {
             defaults.set(
                 lyricsLiveActivityCompactFormat,
@@ -399,7 +398,7 @@ final class AppSettings {
         }
     }
 
-    var lyricsLiveActivityShowsArtwork: Bool {
+    @Published var lyricsLiveActivityShowsArtwork: Bool {
         didSet {
             defaults.set(
                 lyricsLiveActivityShowsArtwork,
@@ -408,7 +407,7 @@ final class AppSettings {
         }
     }
 
-    var lyricsLiveActivityShowsNextLyric: Bool {
+    @Published var lyricsLiveActivityShowsNextLyric: Bool {
         didSet {
             defaults.set(
                 lyricsLiveActivityShowsNextLyric,
@@ -417,7 +416,7 @@ final class AppSettings {
         }
     }
 
-    var lyricsLiveActivityShowsProgress: Bool {
+    @Published var lyricsLiveActivityShowsProgress: Bool {
         didSet {
             defaults.set(
                 lyricsLiveActivityShowsProgress,
@@ -426,7 +425,7 @@ final class AppSettings {
         }
     }
 
-    var lyricsLiveActivityScrollsCompactText: Bool {
+    @Published var lyricsLiveActivityScrollsCompactText: Bool {
         didSet {
             defaults.set(
                 lyricsLiveActivityScrollsCompactText,
@@ -435,7 +434,7 @@ final class AppSettings {
         }
     }
 
-    var lyricsLiveActivityCompactTextSize:
+    @Published var lyricsLiveActivityCompactTextSize:
         LyricsLiveActivityCompactTextSize {
         didSet {
             defaults.set(
@@ -445,7 +444,7 @@ final class AppSettings {
         }
     }
 
-    var lyricsLiveActivityScrollSpeed: Double {
+    @Published var lyricsLiveActivityScrollSpeed: Double {
         didSet {
             defaults.set(
                 lyricsLiveActivityScrollSpeed,
@@ -454,7 +453,7 @@ final class AppSettings {
         }
     }
 
-    var lyricsLiveActivityScrollPause: Double {
+    @Published var lyricsLiveActivityScrollPause: Double {
         didSet {
             defaults.set(
                 lyricsLiveActivityScrollPause,
@@ -463,17 +462,17 @@ final class AppSettings {
         }
     }
 
-    var showsCollectionTrackArtwork: Bool {
+    @Published var showsCollectionTrackArtwork: Bool {
         didSet { defaults.set(showsCollectionTrackArtwork, forKey: Key.showsCollectionTrackArtwork) }
     }
 
-    var searchSuggestionsEnabled: Bool {
+    @Published var searchSuggestionsEnabled: Bool {
         didSet { defaults.set(searchSuggestionsEnabled, forKey: Key.searchSuggestionsEnabled) }
     }
 
-    private(set) var appLanguage: AppLanguage
+    @Published private(set) var appLanguage: AppLanguage
 
-    var appearance: AppAppearance {
+    @Published var appearance: AppAppearance {
         didSet {
             defaults.set(
                 appearance.rawValue,
@@ -482,13 +481,13 @@ final class AppSettings {
         }
     }
 
-    var defaultLaunchTab: AppTab {
+    @Published var defaultLaunchTab: AppTab {
         didSet {
             defaults.set(defaultLaunchTab.rawValue, forKey: Key.defaultLaunchTab)
         }
     }
 
-    var restoresLastSelectedTab: Bool {
+    @Published var restoresLastSelectedTab: Bool {
         didSet {
             defaults.set(
                 restoresLastSelectedTab,
@@ -497,13 +496,13 @@ final class AppSettings {
         }
     }
 
-    var lastSelectedTab: AppTab {
+    @Published var lastSelectedTab: AppTab {
         didSet {
             defaults.set(lastSelectedTab.rawValue, forKey: Key.lastSelectedTab)
         }
     }
 
-    var defaultLibraryPage: LibraryPage {
+    @Published var defaultLibraryPage: LibraryPage {
         didSet {
             defaults.set(
                 defaultLibraryPage.rawValue,
@@ -512,7 +511,7 @@ final class AppSettings {
         }
     }
 
-    var restoresLastLibraryPage: Bool {
+    @Published var restoresLastLibraryPage: Bool {
         didSet {
             defaults.set(
                 restoresLastLibraryPage,
@@ -521,7 +520,7 @@ final class AppSettings {
         }
     }
 
-    var lastLibraryPage: LibraryPage {
+    @Published var lastLibraryPage: LibraryPage {
         didSet {
             defaults.set(lastLibraryPage.rawValue, forKey: Key.lastLibraryPage)
         }
@@ -592,15 +591,15 @@ final class AppSettings {
         normalizeNavigationSelections()
     }
 
-    var musicArea: String {
+    @Published var musicArea: String {
         didSet { defaults.set(musicArea, forKey: Key.area) }
     }
 
-    var showPlayCount: Bool {
+    @Published var showPlayCount: Bool {
         didSet { defaults.set(showPlayCount, forKey: Key.showPlayCount) }
     }
 
-    var playerBackgroundStyle: PlayerBackgroundStyle {
+    @Published var playerBackgroundStyle: PlayerBackgroundStyle {
         didSet {
             defaults.set(
                 playerBackgroundStyle.rawValue,
@@ -609,7 +608,7 @@ final class AppSettings {
         }
     }
 
-    var playerBackgroundRenderQuality: PlayerBackgroundRenderQuality {
+    @Published var playerBackgroundRenderQuality: PlayerBackgroundRenderQuality {
         didSet {
             defaults.set(
                 playerBackgroundRenderQuality.rawValue,
@@ -618,7 +617,7 @@ final class AppSettings {
         }
     }
 
-    var playerBackgroundMotionIntensity: Double {
+    @Published var playerBackgroundMotionIntensity: Double {
         didSet {
             defaults.set(
                 playerBackgroundMotionIntensity,
@@ -627,7 +626,7 @@ final class AppSettings {
         }
     }
 
-    var playerBackgroundBeatEffectsEnabled: Bool {
+    @Published var playerBackgroundBeatEffectsEnabled: Bool {
         didSet {
             defaults.set(
                 playerBackgroundBeatEffectsEnabled,
@@ -636,7 +635,7 @@ final class AppSettings {
         }
     }
 
-    var playerBackgroundAudioResponseEnabled: Bool {
+    @Published var playerBackgroundAudioResponseEnabled: Bool {
         didSet {
             defaults.set(
                 playerBackgroundAudioResponseEnabled,
@@ -645,7 +644,7 @@ final class AppSettings {
         }
     }
 
-    var beatNetDebugEnabled: Bool {
+    @Published var beatNetDebugEnabled: Bool {
         didSet {
             defaults.set(
                 beatNetDebugEnabled,
@@ -655,7 +654,7 @@ final class AppSettings {
     }
 
     /// Keep the playback session mixable so other apps cannot interrupt it.
-    var alwaysMixesWithOtherApps: Bool {
+    @Published var alwaysMixesWithOtherApps: Bool {
         didSet {
             defaults.set(
                 alwaysMixesWithOtherApps,
@@ -664,27 +663,27 @@ final class AppSettings {
         }
     }
 
-    var playerBackgroundBlur: Double {
+    @Published var playerBackgroundBlur: Double {
         didSet { defaults.set(playerBackgroundBlur, forKey: Key.playerBackgroundBlur) }
     }
 
-    var playerBackgroundSaturation: Double {
+    @Published var playerBackgroundSaturation: Double {
         didSet { defaults.set(playerBackgroundSaturation, forKey: Key.playerBackgroundSaturation) }
     }
 
-    var shrinksPausedArtwork: Bool {
+    @Published var shrinksPausedArtwork: Bool {
         didSet { defaults.set(shrinksPausedArtwork, forKey: Key.shrinksPausedArtwork) }
     }
 
-    var usesMelismaRenderer: Bool {
+    @Published var usesMelismaRenderer: Bool {
         didSet { defaults.set(usesMelismaRenderer, forKey: "lyrics.useMelisma") }
     }
 
-    var lyricsStyle: LyricsStyle {
+    @Published var lyricsStyle: LyricsStyle {
         didSet { defaults.set(lyricsStyle.rawValue, forKey: Key.lyricsStyle) }
     }
 
-    var appleMusicLyricsInterfaceAutoHideDelay: Double {
+    @Published var appleMusicLyricsInterfaceAutoHideDelay: Double {
         didSet {
             defaults.set(
                 appleMusicLyricsInterfaceAutoHideDelay,
@@ -693,7 +692,7 @@ final class AppSettings {
         }
     }
 
-    var appleMusicLyricsScrollHideThreshold: Double {
+    @Published var appleMusicLyricsScrollHideThreshold: Double {
         didSet {
             defaults.set(
                 appleMusicLyricsScrollHideThreshold,
@@ -702,11 +701,11 @@ final class AppSettings {
         }
     }
 
-    var lyricsFontSize: Double {
+    @Published var lyricsFontSize: Double {
         didSet { defaults.set(lyricsFontSize, forKey: Key.lyricsFontSize) }
     }
 
-    var lyricsFontWeight: LyricsFontWeight {
+    @Published var lyricsFontWeight: LyricsFontWeight {
         didSet {
             defaults.set(
                 lyricsFontWeight.rawValue,
@@ -715,19 +714,19 @@ final class AppSettings {
         }
     }
 
-    var lyricsCurrentLineScale: Double {
+    @Published var lyricsCurrentLineScale: Double {
         didSet { defaults.set(lyricsCurrentLineScale, forKey: Key.lyricsCurrentLineScale) }
     }
 
-    var lyricsLineSpacing: Double {
+    @Published var lyricsLineSpacing: Double {
         didSet { defaults.set(lyricsLineSpacing, forKey: Key.lyricsLineSpacing) }
     }
 
-    var lyricsBlurIntensity: Double {
+    @Published var lyricsBlurIntensity: Double {
         didSet { defaults.set(lyricsBlurIntensity, forKey: Key.lyricsBlurIntensity) }
     }
 
-    var lyricsUsesUniformDimmingWhileBrowsing: Bool {
+    @Published var lyricsUsesUniformDimmingWhileBrowsing: Bool {
         didSet {
             defaults.set(
                 lyricsUsesUniformDimmingWhileBrowsing,
@@ -736,7 +735,7 @@ final class AppSettings {
         }
     }
 
-    var lyricsDistanceBlurScale: Double {
+    @Published var lyricsDistanceBlurScale: Double {
         didSet {
             defaults.set(
                 lyricsDistanceBlurScale,
@@ -745,7 +744,7 @@ final class AppSettings {
         }
     }
 
-    var lyricsHiddenInterfaceBlurScale: Double {
+    @Published var lyricsHiddenInterfaceBlurScale: Double {
         didSet {
             defaults.set(
                 lyricsHiddenInterfaceBlurScale,
@@ -754,15 +753,15 @@ final class AppSettings {
         }
     }
 
-    var lyricsDimAmount: Double {
+    @Published var lyricsDimAmount: Double {
         didSet { defaults.set(lyricsDimAmount, forKey: Key.lyricsDimAmount) }
     }
 
-    var lyricsTapToSeek: Bool {
+    @Published var lyricsTapToSeek: Bool {
         didSet { defaults.set(lyricsTapToSeek, forKey: Key.lyricsTapToSeek) }
     }
 
-    var lyricsLongPressToShare: Bool {
+    @Published var lyricsLongPressToShare: Bool {
         didSet {
             defaults.set(
                 lyricsLongPressToShare,
@@ -771,15 +770,15 @@ final class AppSettings {
         }
     }
 
-    var lyricsWordByWord: Bool {
+    @Published var lyricsWordByWord: Bool {
         didSet { defaults.set(lyricsWordByWord, forKey: Key.lyricsWordByWord) }
     }
 
-    var lyricsPseudoWordByWord: Bool {
+    @Published var lyricsPseudoWordByWord: Bool {
         didSet { defaults.set(lyricsPseudoWordByWord, forKey: Key.lyricsPseudoWordByWord) }
     }
 
-    var lyricsDuetLayoutEnabled: Bool {
+    @Published var lyricsDuetLayoutEnabled: Bool {
         didSet {
             defaults.set(
                 lyricsDuetLayoutEnabled,
@@ -788,7 +787,7 @@ final class AppSettings {
         }
     }
 
-    var lyricsAMLLSourceEnabled: Bool {
+    @Published var lyricsAMLLSourceEnabled: Bool {
         didSet {
             defaults.set(
                 lyricsAMLLSourceEnabled,
@@ -797,7 +796,7 @@ final class AppSettings {
         }
     }
 
-    var lyricsQQMusicSourceEnabled: Bool {
+    @Published var lyricsQQMusicSourceEnabled: Bool {
         didSet {
             defaults.set(
                 lyricsQQMusicSourceEnabled,
@@ -806,11 +805,11 @@ final class AppSettings {
         }
     }
 
-    var customLyrics: CustomLyricsCatalog {
+    @Published var customLyrics: CustomLyricsCatalog {
         didSet { defaults.set(try? JSONEncoder().encode(customLyrics), forKey: Key.customLyrics) }
     }
 
-    var lyricsSourcePreference: LyricSourcePreference {
+    @Published var lyricsSourcePreference: LyricSourcePreference {
         didSet {
             defaults.set(
                 lyricsSourcePreference.rawValue,
@@ -819,7 +818,7 @@ final class AppSettings {
         }
     }
 
-    var lyricsLiftMode: LyricsLiftMode {
+    @Published var lyricsLiftMode: LyricsLiftMode {
         didSet {
             defaults.set(
                 lyricsLiftMode.rawValue,
@@ -828,7 +827,7 @@ final class AppSettings {
         }
     }
 
-    var lyricsHighlightGradientWidth: Double {
+    @Published var lyricsHighlightGradientWidth: Double {
         didSet {
             defaults.set(
                 lyricsHighlightGradientWidth,
@@ -837,7 +836,7 @@ final class AppSettings {
         }
     }
 
-    var lyricsHighlightGradientReduction: Double {
+    @Published var lyricsHighlightGradientReduction: Double {
         didSet {
             defaults.set(
                 lyricsHighlightGradientReduction,
@@ -846,11 +845,11 @@ final class AppSettings {
         }
     }
 
-    var lyricsGlowEnabled: Bool {
+    @Published var lyricsGlowEnabled: Bool {
         didSet { defaults.set(lyricsGlowEnabled, forKey: Key.lyricsGlowEnabled) }
     }
 
-    var lyricsLongSyllableDetectionMode:
+    @Published var lyricsLongSyllableDetectionMode:
         LyricsLongSyllableDetectionMode {
         didSet {
             defaults.set(
@@ -860,7 +859,7 @@ final class AppSettings {
         }
     }
 
-    var lyricsGlowLongSyllablesOnly: Bool {
+    @Published var lyricsGlowLongSyllablesOnly: Bool {
         didSet {
             defaults.set(
                 lyricsGlowLongSyllablesOnly,
@@ -869,7 +868,7 @@ final class AppSettings {
         }
     }
 
-    var lyricsLongSyllableDurationThreshold: Double {
+    @Published var lyricsLongSyllableDurationThreshold: Double {
         didSet {
             defaults.set(
                 lyricsLongSyllableDurationThreshold,
@@ -878,7 +877,7 @@ final class AppSettings {
         }
     }
 
-    var lyricsLongToneExpansionAmount: Double {
+    @Published var lyricsLongToneExpansionAmount: Double {
         didSet {
             defaults.set(
                 lyricsLongToneExpansionAmount,
@@ -887,11 +886,11 @@ final class AppSettings {
         }
     }
 
-    var lyricsGlowIntensity: Double {
+    @Published var lyricsGlowIntensity: Double {
         didSet { defaults.set(lyricsGlowIntensity, forKey: Key.lyricsGlowIntensity) }
     }
 
-    var lyricsRomanizationEnabled: Bool {
+    @Published var lyricsRomanizationEnabled: Bool {
         didSet {
             defaults.set(
                 lyricsRomanizationEnabled,
@@ -900,7 +899,7 @@ final class AppSettings {
         }
     }
 
-    var lyricsRomanizationFontScale: Double {
+    @Published var lyricsRomanizationFontScale: Double {
         didSet {
             defaults.set(
                 lyricsRomanizationFontScale,
@@ -909,7 +908,7 @@ final class AppSettings {
         }
     }
 
-    var lyricsRomanizationOpacity: Double {
+    @Published var lyricsRomanizationOpacity: Double {
         didSet {
             defaults.set(
                 lyricsRomanizationOpacity,
@@ -918,7 +917,7 @@ final class AppSettings {
         }
     }
 
-    var lyricsRomanizationDisplayMode: LyricsTranslationDisplayMode {
+    @Published var lyricsRomanizationDisplayMode: LyricsTranslationDisplayMode {
         didSet {
             defaults.set(
                 lyricsRomanizationDisplayMode.rawValue,
@@ -927,11 +926,11 @@ final class AppSettings {
         }
     }
 
-    var lyricsTranslationEnabled: Bool {
+    @Published var lyricsTranslationEnabled: Bool {
         didSet { defaults.set(lyricsTranslationEnabled, forKey: Key.lyricsTranslationEnabled) }
     }
 
-    var lyricsTranslationDisplayMode: LyricsTranslationDisplayMode {
+    @Published var lyricsTranslationDisplayMode: LyricsTranslationDisplayMode {
         didSet {
             defaults.set(
                 lyricsTranslationDisplayMode.rawValue,
@@ -940,27 +939,27 @@ final class AppSettings {
         }
     }
 
-    var lyricsTranslationFontScale: Double {
+    @Published var lyricsTranslationFontScale: Double {
         didSet { defaults.set(lyricsTranslationFontScale, forKey: Key.lyricsTranslationFontScale) }
     }
 
-    var lyricsTranslationOpacity: Double {
+    @Published var lyricsTranslationOpacity: Double {
         didSet { defaults.set(lyricsTranslationOpacity, forKey: Key.lyricsTranslationOpacity) }
     }
 
-    var lyricsAutoFollow: Bool {
+    @Published var lyricsAutoFollow: Bool {
         didSet { defaults.set(lyricsAutoFollow, forKey: Key.lyricsAutoFollow) }
     }
 
-    var lyricsFollowDelay: Double {
+    @Published var lyricsFollowDelay: Double {
         didSet { defaults.set(lyricsFollowDelay, forKey: Key.lyricsFollowDelay) }
     }
 
-    var lyricsFocusPosition: Double {
+    @Published var lyricsFocusPosition: Double {
         didSet { defaults.set(lyricsFocusPosition, forKey: Key.lyricsFocusPosition) }
     }
 
-    var lyricsFocusCascadeDelay: Double {
+    @Published var lyricsFocusCascadeDelay: Double {
         didSet {
             defaults.set(
                 lyricsFocusCascadeDelay,
@@ -969,7 +968,7 @@ final class AppSettings {
         }
     }
 
-    var lyricsFocusCascadeDelayIncrease: Double {
+    @Published var lyricsFocusCascadeDelayIncrease: Double {
         didSet {
             defaults.set(
                 lyricsFocusCascadeDelayIncrease,
@@ -978,7 +977,7 @@ final class AppSettings {
         }
     }
 
-    var lyricsFocusCascadeFollowingDelay: Double {
+    @Published var lyricsFocusCascadeFollowingDelay: Double {
         didSet {
             defaults.set(
                 lyricsFocusCascadeFollowingDelay,
@@ -987,7 +986,7 @@ final class AppSettings {
         }
     }
 
-    var lyricsFocusCascadeCatchUpRatio: Double {
+    @Published var lyricsFocusCascadeCatchUpRatio: Double {
         didSet {
             defaults.set(
                 lyricsFocusCascadeCatchUpRatio,
@@ -996,7 +995,7 @@ final class AppSettings {
         }
     }
 
-    var lyricsFocusCascadeChaseSpeedGradient: Double {
+    @Published var lyricsFocusCascadeChaseSpeedGradient: Double {
         didSet {
             defaults.set(
                 lyricsFocusCascadeChaseSpeedGradient,
@@ -1005,7 +1004,7 @@ final class AppSettings {
         }
     }
 
-    var lyricsFocusCascadeBounceEnabled: Bool {
+    @Published var lyricsFocusCascadeBounceEnabled: Bool {
         didSet {
             defaults.set(
                 lyricsFocusCascadeBounceEnabled,
@@ -1014,7 +1013,7 @@ final class AppSettings {
         }
     }
 
-    var lyricsFocusCascadeBounce: Double {
+    @Published var lyricsFocusCascadeBounce: Double {
         didSet {
             defaults.set(
                 lyricsFocusCascadeBounce,
@@ -1023,7 +1022,7 @@ final class AppSettings {
         }
     }
 
-    var lyricsFocusCascadeBounceGradient: Double {
+    @Published var lyricsFocusCascadeBounceGradient: Double {
         didSet {
             defaults.set(
                 lyricsFocusCascadeBounceGradient,
@@ -1032,7 +1031,7 @@ final class AppSettings {
         }
     }
 
-    var lyricsFocusScaleBounceEnabled: Bool {
+    @Published var lyricsFocusScaleBounceEnabled: Bool {
         didSet {
             defaults.set(
                 lyricsFocusScaleBounceEnabled,
@@ -1041,7 +1040,7 @@ final class AppSettings {
         }
     }
 
-    var lyricsFocusScaleBounce: Double {
+    @Published var lyricsFocusScaleBounce: Double {
         didSet {
             defaults.set(
                 lyricsFocusScaleBounce,
@@ -1050,7 +1049,7 @@ final class AppSettings {
         }
     }
 
-    var lyricsFocusScaleBounceDuration: Double {
+    @Published var lyricsFocusScaleBounceDuration: Double {
         didSet {
             defaults.set(
                 lyricsFocusScaleBounceDuration,
@@ -1059,7 +1058,7 @@ final class AppSettings {
         }
     }
 
-    var lyricsFocusCascadeDuration: Double {
+    @Published var lyricsFocusCascadeDuration: Double {
         didSet {
             defaults.set(
                 lyricsFocusCascadeDuration,
@@ -1068,7 +1067,7 @@ final class AppSettings {
         }
     }
 
-    var lyricsFocusSnapThreshold: Double {
+    @Published var lyricsFocusSnapThreshold: Double {
         didSet {
             defaults.set(
                 lyricsFocusSnapThreshold,
@@ -1077,7 +1076,7 @@ final class AppSettings {
         }
     }
 
-    var lyricsFocusColorLeadTime: Double {
+    @Published var lyricsFocusColorLeadTime: Double {
         didSet {
             defaults.set(
                 lyricsFocusColorLeadTime,
@@ -1086,11 +1085,11 @@ final class AppSettings {
         }
     }
 
-    var lyricsAdvanceTime: Double {
+    @Published var lyricsAdvanceTime: Double {
         didSet { defaults.set(lyricsAdvanceTime, forKey: Key.lyricsAdvanceTime) }
     }
 
-    var lyricsAdvanceTimeAppliesToWordByWord: Bool {
+    @Published var lyricsAdvanceTimeAppliesToWordByWord: Bool {
         didSet {
             defaults.set(
                 lyricsAdvanceTimeAppliesToWordByWord,
@@ -1100,7 +1099,7 @@ final class AppSettings {
     }
 
     // Current output route only. Keep the listener’s manual offset independent of hardware.
-    var airPlayLyricsLatency: TimeInterval = 0
+    @Published var airPlayLyricsLatency: TimeInterval = 0
 
     var wordByWordLyricsAdvanceTime: TimeInterval {
         (lyricsAdvanceTimeAppliesToWordByWord ? lyricsAdvanceTime : 0) - airPlayLyricsLatency
@@ -1126,11 +1125,11 @@ final class AppSettings {
         )
     }
 
-    var lyricsRefreshRate: LyricsRefreshRate {
+    @Published var lyricsRefreshRate: LyricsRefreshRate {
         didSet { defaults.set(lyricsRefreshRate.rawValue, forKey: Key.lyricsRefreshRate) }
     }
 
-    var playerScreenAwakeMode: PlayerScreenAwakeMode {
+    @Published var playerScreenAwakeMode: PlayerScreenAwakeMode {
         didSet {
             defaults.set(
                 playerScreenAwakeMode.rawValue,
@@ -1139,7 +1138,7 @@ final class AppSettings {
         }
     }
 
-    var rememberNowPlayingPage: Bool {
+    @Published var rememberNowPlayingPage: Bool {
         didSet {
             defaults.set(rememberNowPlayingPage, forKey: Key.rememberNowPlayingPage)
             if !rememberNowPlayingPage {
@@ -1148,15 +1147,15 @@ final class AppSettings {
         }
     }
 
-    var rememberedNowPlayingPage: String {
+    @Published var rememberedNowPlayingPage: String {
         didSet { defaults.set(rememberedNowPlayingPage, forKey: Key.rememberedNowPlayingPage) }
     }
 
-    var previousRestartsCurrentSong: Bool {
+    @Published var previousRestartsCurrentSong: Bool {
         didSet { defaults.set(previousRestartsCurrentSong, forKey: Key.previousRestartsCurrentSong) }
     }
 
-    var startsHeartModeOnLaunch: Bool {
+    @Published var startsHeartModeOnLaunch: Bool {
         didSet {
             defaults.set(
                 startsHeartModeOnLaunch,
@@ -1165,7 +1164,7 @@ final class AppSettings {
         }
     }
 
-    var recognizesClipboardLinksOnLaunch: Bool {
+    @Published var recognizesClipboardLinksOnLaunch: Bool {
         didSet {
             defaults.set(
                 recognizesClipboardLinksOnLaunch,
@@ -1174,11 +1173,11 @@ final class AppSettings {
         }
     }
 
-    var checksUpdatesOnLaunch: Bool {
+    @Published var checksUpdatesOnLaunch: Bool {
         didSet { defaults.set(checksUpdatesOnLaunch, forKey: Key.checksUpdatesOnLaunch) }
     }
 
-    var automaticallyCachesFrequentlyPlayedSongs: Bool {
+    @Published var automaticallyCachesFrequentlyPlayedSongs: Bool {
         didSet {
             defaults.set(
                 automaticallyCachesFrequentlyPlayedSongs,
@@ -1187,7 +1186,7 @@ final class AppSettings {
         }
     }
 
-    var automaticCachePlaybackThreshold: Int {
+    @Published var automaticCachePlaybackThreshold: Int {
         didSet {
             defaults.set(
                 automaticCachePlaybackThreshold,
@@ -1196,7 +1195,7 @@ final class AppSettings {
         }
     }
 
-    var automaticCacheQuality: MusicQuality {
+    @Published var automaticCacheQuality: MusicQuality {
         didSet {
             defaults.set(
                 automaticCacheQuality.rawValue,
@@ -1216,7 +1215,7 @@ final class AppSettings {
     let songRecognition: SongRecognitionPreferences
     let contentFeatures: ContentFeaturePreferences
 
-    @ObservationIgnored
+
     private let defaults: UserDefaults
 
     init(defaults: UserDefaults = .standard) {

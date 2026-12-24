@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct LyricsSettingsView: View {
-    @Environment(AppSettings.self) private var settings
+    @EnvironmentObject private var settings: AppSettings
 
     var body: some View {
         Form {

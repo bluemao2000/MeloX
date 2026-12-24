@@ -1,5 +1,4 @@
 import MediaPlayer
-import Observation
 
 @MainActor
 final class NowPlayingFavoriteCommand {

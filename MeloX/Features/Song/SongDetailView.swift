@@ -2,11 +2,11 @@ import SwiftUI
 
 struct SongDetailView: View {
     @Environment(\.dismiss) private var dismiss
-    @Environment(NeteaseAPI.self) private var api
-    @Environment(PlayerStore.self) private var player
-    @Environment(LibraryStore.self) private var library
-    @Environment(DownloadStore.self) private var downloads
-    @Environment(AppSettings.self) private var settings
+    @EnvironmentObject private var api: NeteaseAPI
+    @EnvironmentObject private var player: PlayerStore
+    @EnvironmentObject private var library: LibraryStore
+    @EnvironmentObject private var downloads: DownloadStore
+    @EnvironmentObject private var settings: AppSettings
 
     let showsDismissButton: Bool
 
@@ -41,7 +41,7 @@ struct SongDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             if showsDismissButton {
-                ToolbarItem(placement: .topBarLeading) {
+                ToolbarItem(placement: .navigationBarLeading) {
                     Button {
                         dismiss()
                     } label: {
@@ -51,7 +51,7 @@ struct SongDetailView: View {
                 }
             }
 
-            ToolbarItem(placement: .topBarTrailing) {
+            ToolbarItem(placement: .navigationBarTrailing) {
                 moreMenu
             }
         }

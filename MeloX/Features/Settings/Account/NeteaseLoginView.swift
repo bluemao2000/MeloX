@@ -1,8 +1,8 @@
 import SwiftUI
 
 struct NeteaseLoginView: View {
-    @Environment(AppSettings.self) private var settings
-    @Environment(LibraryStore.self) private var library
+    @EnvironmentObject private var settings: AppSettings
+    @EnvironmentObject private var library: LibraryStore
 
     var body: some View {
         NeteaseAccountSignInView { cookie in

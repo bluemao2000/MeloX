@@ -3,7 +3,7 @@ import SwiftUI
 struct SkylineLyricsView: View {
     @Environment(\.accessibilityReduceMotion) private var accessibilityReduceMotion
     @Environment(\.accessibilityVoiceOverEnabled) private var accessibilityVoiceOverEnabled
-    @Environment(AppSettings.self) private var settings
+    @EnvironmentObject private var settings: AppSettings
 
     let artworkURL: URL?
     let lyrics: [LyricLine]

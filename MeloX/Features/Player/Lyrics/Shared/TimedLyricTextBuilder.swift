@@ -18,7 +18,7 @@ enum TimedLyricTextBuilder {
         fontWeight: LyricsFontWeight = .bold,
         forcedLineBreakCharacterOffsets: Set<Int>? = nil,
         forcedHorizontalOffsetsByCharacterOffset: [Int: CGFloat] = [:]
-    ) -> Text {
+    ) -> LyricAttributedText {
         let horizontalOffsets = normalizedHorizontalOffsets(
             forcedHorizontalOffsetsByCharacterOffset
         )
@@ -55,7 +55,7 @@ enum TimedLyricTextBuilder {
         fontWeight: LyricsFontWeight = .bold,
         forcedLineBreakCharacterOffsets: Set<Int>? = nil,
         forcedHorizontalOffsetsByCharacterOffset: [Int: CGFloat] = [:]
-    ) -> Text {
+    ) -> LyricAttributedText {
         let horizontalOffsets = normalizedHorizontalOffsets(
             forcedHorizontalOffsetsByCharacterOffset
         )
@@ -92,7 +92,7 @@ enum TimedLyricTextBuilder {
         fontWeight: LyricsFontWeight,
         forcedLineBreakCharacterOffsets: Set<Int>?,
         forcedHorizontalOffsets: [LyricTextHorizontalOffset]
-    ) -> Text {
+    ) -> LyricAttributedText {
         let characters = timedCharacters(from: syllables)
         let source = characters.map(\.text).joined()
         let wordTimings = wordTimings(
@@ -156,7 +156,7 @@ enum TimedLyricTextBuilder {
                 )
             }
             text.append(fragment)
-        }.text
+        }
     }
 
     private static func makeText(
@@ -166,7 +166,7 @@ enum TimedLyricTextBuilder {
         fontWeight: LyricsFontWeight,
         forcedLineBreakCharacterOffsets: Set<Int>?,
         forcedHorizontalOffsets: [LyricTextHorizontalOffset]
-    ) -> Text {
+    ) -> LyricAttributedText {
         let lineBreakOffsets = resolvedLineBreakCharacterOffsets(
             forced: forcedLineBreakCharacterOffsets,
             source: source,
@@ -177,7 +177,7 @@ enum TimedLyricTextBuilder {
         )
         guard !lineBreakOffsets.isEmpty
                 || !forcedHorizontalOffsets.isEmpty else {
-            return Text(verbatim: source)
+            return LyricAttributedText(verbatim: source)
         }
 
         let characters = Array(source)
@@ -210,7 +210,7 @@ enum TimedLyricTextBuilder {
             }
             result.append(fragment)
         }
-        return result.text
+        return result
     }
 
     private static func resolvedLineBreakCharacterOffsets(
@@ -527,14 +527,14 @@ private final class LyricTextCache {
     }
 
     private static let maximumEntryCount = 256
-    private var storage: [Key: Text] = [:]
+    private var storage: [Key: LyricAttributedText] = [:]
     private var insertionOrder: [Key] = []
 
-    func text(for key: Key) -> Text? {
+    func text(for key: Key) -> LyricAttributedText? {
         storage[key]
     }
 
-    func insert(_ text: Text, for key: Key) {
+    func insert(_ text: LyricAttributedText, for key: Key) {
         guard storage[key] == nil else { return }
         storage[key] = text
         insertionOrder.append(key)

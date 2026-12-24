@@ -1,8 +1,8 @@
 import SwiftUI
 
 struct ListenTogetherAppCoordinationModifier: ViewModifier {
-    @Environment(AppSettings.self) private var settings
-    @Environment(ListenTogetherStore.self) private var listenTogether
+    @EnvironmentObject private var settings: AppSettings
+    @EnvironmentObject private var listenTogether: ListenTogetherStore
 
     func body(content: Content) -> some View {
         content

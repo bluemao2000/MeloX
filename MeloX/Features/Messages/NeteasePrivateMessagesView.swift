@@ -6,8 +6,8 @@ enum NeteasePrivateMessageRoute: Hashable {
 }
 
 struct NeteasePrivateMessagesView: View {
-    @Environment(NeteaseAPI.self) private var api
-    @Environment(LibraryStore.self) private var library
+    @EnvironmentObject private var api: NeteaseAPI
+    @EnvironmentObject private var library: LibraryStore
 
     @State private var conversations: [NeteasePrivateConversation] = []
     @State private var currentUserID = 0

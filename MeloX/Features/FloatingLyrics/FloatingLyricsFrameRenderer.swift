@@ -32,8 +32,8 @@ final class FloatingLyricsFrameRenderer {
                 width: Self.renderSize.width,
                 height: Self.renderSize.height
             )
-            .environment(player)
-            .environment(settings)
+            .environmentObject(player)
+            .environmentObject(settings)
             .environment(\.effectiveLyricsRefreshRate, .fps30)
 
         let imageRenderer = ImageRenderer(content: content)

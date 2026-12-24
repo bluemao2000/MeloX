@@ -3,7 +3,7 @@ import SwiftUI
 struct PodcastCategoryView: View {
     let category: PodcastCategory
 
-    @Environment(NeteaseAPI.self) private var api
+    @EnvironmentObject private var api: NeteaseAPI
 
     @State private var podcasts: [Podcast] = []
     @State private var phase: LoadingPhase = .loading

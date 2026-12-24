@@ -1,13 +1,12 @@
 import SwiftUI
 
 struct NowPlayingLyricsLanguageButton: View {
-    @Environment(AppSettings.self) private var settings
+    @EnvironmentObject private var settings: AppSettings
 
     let hasTranslations: Bool
     let hasRomanizations: Bool
 
     var body: some View {
-        @Bindable var settings = settings
 
         Menu {
             if hasRomanizations {

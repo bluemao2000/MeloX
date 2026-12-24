@@ -2,7 +2,7 @@ import SwiftUI
 
 struct ArtistInfoSheet: View {
     @Environment(\.dismiss) private var dismiss
-    @Environment(NeteaseAPI.self) private var api
+    @EnvironmentObject private var api: NeteaseAPI
 
     let artist: Artist
     let headInfo: ArtistHeadInfo?
@@ -51,7 +51,7 @@ struct ArtistInfoSheet: View {
             .navigationTitle("ui.artist.info.title")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
+                ToolbarItem(placement: .navigationBarTrailing) {
                     Button {
                         dismiss()
                     } label: {

@@ -1,8 +1,8 @@
 import SwiftUI
 
 struct ReleaseNotesView: View {
-    @Environment(AppSettings.self) private var settings
-    @Environment(PlayerStore.self) private var player
+    @EnvironmentObject private var settings: AppSettings
+    @EnvironmentObject private var player: PlayerStore
 
     let releaseNotes: AppReleaseNotes?
     let currentVersion: String

@@ -1,10 +1,9 @@
 import SwiftUI
 
 @MainActor
-@Observable
-final class PlaybackScrub {
-    private var songID: Int?
-    private(set) var preview: TimeInterval?
+final class PlaybackScrub : ObservableObject {
+    @Published private var songID: Int?
+    @Published private(set) var preview: TimeInterval?
 
     func position(for player: PlayerStore) -> TimeInterval {
         if songID == player.currentSong?.id, let preview { return preview }

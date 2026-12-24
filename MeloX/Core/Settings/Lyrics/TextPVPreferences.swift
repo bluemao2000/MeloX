@@ -2,7 +2,7 @@
 // Template metadata ported under the PV Tool Non-Commercial License.
 
 import Foundation
-import Observation
+import Combine
 
 // Template order and names mirror pv-tool/src/templates/index.ts.
 enum TextPVStyle: String, CaseIterable, Identifiable {
@@ -119,8 +119,7 @@ enum TextPVStyle: String, CaseIterable, Identifiable {
 }
 
 @MainActor
-@Observable
-final class TextPVPreferences {
+final class TextPVPreferences : ObservableObject {
     static let defaultStyle = TextPVStyle.blueBold
     static let defaultMotionIntensity = 1.0
     static let motionIntensityRange = 0.0...2.0
@@ -133,7 +132,7 @@ final class TextPVPreferences {
         static let animationSpeed = "textPVAnimationSpeed"
     }
 
-    var style: TextPVStyle {
+    @Published var style: TextPVStyle {
         didSet {
             defaults.set(style.rawValue, forKey: Key.style)
             guard style != oldValue else { return }
@@ -141,15 +140,15 @@ final class TextPVPreferences {
         }
     }
 
-    var motionIntensity: Double {
+    @Published var motionIntensity: Double {
         didSet { defaults.set(motionIntensity, forKey: Key.motionIntensity) }
     }
 
-    var animationSpeed: Double {
+    @Published var animationSpeed: Double {
         didSet { defaults.set(animationSpeed, forKey: Key.animationSpeed) }
     }
 
-    @ObservationIgnored
+
     private let defaults: UserDefaults
 
     init(defaults: UserDefaults = .standard) {

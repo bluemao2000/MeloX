@@ -260,7 +260,7 @@ struct SongWikiContent: View {
 }
 
 private struct SongWikiRelatedSongDestination: View {
-    @Environment(NeteaseAPI.self) private var api
+    @EnvironmentObject private var api: NeteaseAPI
 
     let reference: SongWikiSongReference
 

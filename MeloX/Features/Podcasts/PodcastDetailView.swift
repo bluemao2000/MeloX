@@ -1,9 +1,9 @@
 import SwiftUI
 
 struct PodcastDetailView: View {
-    @Environment(NeteaseAPI.self) private var api
-    @Environment(PlayerStore.self) private var player
-    @Environment(LibraryStore.self) private var library
+    @EnvironmentObject private var api: NeteaseAPI
+    @EnvironmentObject private var player: PlayerStore
+    @EnvironmentObject private var library: LibraryStore
     @Environment(\.colorScheme) private var systemColorScheme
     @Environment(\.accessibilityReduceMotion)
     private var accessibilityReduceMotion
@@ -75,7 +75,7 @@ struct PodcastDetailView: View {
             .tabBar
         )
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
+            ToolbarItem(placement: .navigationBarTrailing) {
                 Menu {
                     Picker("ui.podcasts.episode_order", selection: $order) {
                         ForEach(PodcastProgramOrder.allCases) { item in

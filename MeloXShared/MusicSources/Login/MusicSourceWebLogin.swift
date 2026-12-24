@@ -3,16 +3,15 @@ import WebKit
 
 /// Cookies for this interactive login live in a fresh WebKit store. Only the requested names and hosts can leave it.
 @MainActor
-@Observable
-final class MusicSourceWebLogin: NSObject, WKNavigationDelegate {
+final class MusicSourceWebLogin: NSObject, WKNavigationDelegate , ObservableObject {
     let browser: WKWebView
     private let startURL: URL
     private let hosts: [String]
     private let names: Set<String>
     private let allowEmpty: Bool
-    private var completion: CheckedContinuation<[String: Any], Error>?
-    private(set) var currentHost: String
-    var message: String?
+    @Published private var completion: CheckedContinuation<[String: Any], Error>?
+    @Published private(set) var currentHost: String
+    @Published var message: String?
 
     init(parameters: [String: Any], manifest: MusicSourceManifest) throws {
         guard let raw = parameters["url"] as? String, let url = URL(string: raw), manifest.allows(url),

@@ -63,10 +63,10 @@ struct ArtistTopSongRow: View {
     let horizontalPadding: CGFloat
 
     @Environment(\.openMusicRoute) private var openMusicRoute
-    @Environment(PlayerStore.self) private var player
-    @Environment(LibraryStore.self) private var library
-    @Environment(DownloadStore.self) private var downloads
-    @Environment(AppSettings.self) private var settings
+    @EnvironmentObject private var player: PlayerStore
+    @EnvironmentObject private var library: LibraryStore
+    @EnvironmentObject private var downloads: DownloadStore
+    @EnvironmentObject private var settings: AppSettings
 
     @State private var presentedSheet: ArtistSongSheet?
 

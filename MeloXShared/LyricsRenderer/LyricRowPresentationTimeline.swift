@@ -1,7 +1,15 @@
 import SwiftUI
 
+private struct LyricRowFocusKey: EnvironmentKey {
+    static let defaultValue: CGFloat? = nil
+}
+
 extension EnvironmentValues {
-    @Entry var lyricRowFocus: CGFloat? = nil
+    // `@Entry` is iOS 18; spell the key out for iOS 16.
+    var lyricRowFocus: CGFloat? {
+        get { self[LyricRowFocusKey.self] }
+        set { self[LyricRowFocusKey.self] = newValue }
+    }
 }
 
 /// Drive ink and position from one clock. Keep the prepared text and button

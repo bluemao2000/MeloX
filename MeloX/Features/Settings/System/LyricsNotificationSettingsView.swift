@@ -2,10 +2,10 @@ import SwiftUI
 import UIKit
 
 struct LyricsNotificationSettingsView: View {
-    @Environment(AppSettings.self) private var settings
-    @Environment(PlayerStore.self) private var player
-    @Environment(LyricsNotificationController.self)
-    private var notifications
+    @EnvironmentObject private var settings: AppSettings
+    @EnvironmentObject private var player: PlayerStore
+    @EnvironmentObject
+    private var notifications: LyricsNotificationController
     @Environment(\.openURL) private var openURL
 
     private var permissionStatus:
@@ -15,8 +15,7 @@ struct LyricsNotificationSettingsView: View {
     }
 
     var body: some View {
-        @Bindable var preferences =
-            settings.lyricsNotifications
+        let preferences = settings.lyricsNotifications
         let deliveryPreferences =
             LyricsNotificationDeliveryPreferences(
                 preferences: preferences
@@ -59,13 +58,13 @@ struct LyricsNotificationSettingsView: View {
                 LabeledContent("ui.settings.system_lyrics.title_format") {
                     formatField(
                         L10n.string("ui.settings.system_lyrics.title_format"),
-                        text: $preferences.titleFormat
+                        text: $settings.lyricsNotifications.titleFormat
                     )
                 }
 
                 Toggle(
                     "ui.settings.lyrics_notification.show_subtitle",
-                    isOn: $preferences.showsSubtitle
+                    isOn: $settings.lyricsNotifications.showsSubtitle
                 )
 
                 if preferences.showsSubtitle {
@@ -73,20 +72,20 @@ struct LyricsNotificationSettingsView: View {
                         formatField(
                             L10n.string("ui.settings.system_lyrics.subtitle_format"),
                             text:
-                                $preferences.subtitleFormat
+                                $settings.lyricsNotifications.subtitleFormat
                         )
                     }
                 }
 
                 Toggle(
                     "ui.settings.lyrics_notification.show_artwork",
-                    isOn: $preferences.showsArtwork
+                    isOn: $settings.lyricsNotifications.showsArtwork
                 )
 
                 Picker(
                     "ui.settings.lyrics_notification.body_content",
                     selection:
-                        $preferences.supplementaryContent
+                        $settings.lyricsNotifications.supplementaryContent
                 ) {
                     ForEach(
                         LyricsNotificationSupplementaryContent
@@ -99,7 +98,7 @@ struct LyricsNotificationSettingsView: View {
                 Toggle(
                     "ui.settings.lyrics_notification.fallback_song_info",
                     isOn:
-                        $preferences
+                        $settings.lyricsNotifications
                             .showsTrackInfoWhenLyricsUnavailable
                 )
             } header: {
@@ -115,13 +114,13 @@ struct LyricsNotificationSettingsView: View {
                 Toggle(
                     "ui.settings.lyrics_notification.show_foreground",
                     isOn:
-                        $preferences.showsInForeground
+                        $settings.lyricsNotifications.showsInForeground
                 )
 
                 Toggle(
                     "ui.settings.lyrics_notification.show_background",
                     isOn:
-                        $preferences.showsInBackground
+                        $settings.lyricsNotifications.showsInBackground
                 )
 
                 if !preferences.showsInForeground
@@ -141,7 +140,7 @@ struct LyricsNotificationSettingsView: View {
                 Toggle(
                     "ui.settings.lyrics_notification.dismiss_on_pause",
                     isOn:
-                        $preferences.removesWhenPaused
+                        $settings.lyricsNotifications.removesWhenPaused
                 )
             } header: {
                 Text("ui.settings.lyrics_notification.behavior.section")

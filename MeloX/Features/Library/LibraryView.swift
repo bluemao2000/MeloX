@@ -2,11 +2,11 @@ import SwiftUI
 
 struct LibraryView: View {
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
-    @Environment(LibraryStore.self) private var library
-    @Environment(AppSettings.self) private var settings
+    @EnvironmentObject private var library: LibraryStore
+    @EnvironmentObject private var settings: AppSettings
 
-    @Environment(LyricsStore.self) private var lyrics
-    @Environment(PlayerStore.self) private var player
+    @EnvironmentObject private var lyrics: LyricsStore
+    @EnvironmentObject private var player: PlayerStore
 
     private let fixedPage: LibraryPage?
     private let showsNavigationTitle: Bool

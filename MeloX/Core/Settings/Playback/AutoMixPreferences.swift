@@ -1,5 +1,5 @@
 import Foundation
-import Observation
+import Combine
 
 enum AutoMixMode: String, CaseIterable, Identifiable, Sendable {
     case smart
@@ -129,8 +129,7 @@ struct AutoMixConfiguration: Equatable, Sendable {
 }
 
 @MainActor
-@Observable
-final class AutoMixPreferences {
+final class AutoMixPreferences : ObservableObject {
     static let defaultMode: AutoMixMode = .smart
     static let defaultTransitionBars: AutoMixTransitionBars = .eight
     static let defaultTailCutBars: AutoMixTailCutBars = .four
@@ -166,11 +165,11 @@ final class AutoMixPreferences {
         static let fallbackBehavior = "autoMix.fallbackBehavior"
     }
 
-    var mode: AutoMixMode {
+    @Published var mode: AutoMixMode {
         didSet { defaults.set(mode.rawValue, forKey: Key.mode) }
     }
 
-    var transitionBars: AutoMixTransitionBars {
+    @Published var transitionBars: AutoMixTransitionBars {
         didSet {
             defaults.set(
                 transitionBars.rawValue,
@@ -179,7 +178,7 @@ final class AutoMixPreferences {
         }
     }
 
-    var tailCutBars: AutoMixTailCutBars {
+    @Published var tailCutBars: AutoMixTailCutBars {
         didSet {
             defaults.set(
                 tailCutBars.rawValue,
@@ -188,7 +187,7 @@ final class AutoMixPreferences {
         }
     }
 
-    var fixedDuration: Double {
+    @Published var fixedDuration: Double {
         didSet {
             let clampedValue =
                 Self.fixedDurationRange.clamped(fixedDuration)
@@ -200,7 +199,7 @@ final class AutoMixPreferences {
         }
     }
 
-    var preloadLeadTime: Double {
+    @Published var preloadLeadTime: Double {
         didSet {
             let clampedValue =
                 Self.preloadLeadTimeRange.clamped(preloadLeadTime)
@@ -212,13 +211,13 @@ final class AutoMixPreferences {
         }
     }
 
-    var fadeCurve: AutoMixFadeCurve {
+    @Published var fadeCurve: AutoMixFadeCurve {
         didSet {
             defaults.set(fadeCurve.rawValue, forKey: Key.fadeCurve)
         }
     }
 
-    var tempoMatchingEnabled: Bool {
+    @Published var tempoMatchingEnabled: Bool {
         didSet {
             defaults.set(
                 tempoMatchingEnabled,
@@ -227,7 +226,7 @@ final class AutoMixPreferences {
         }
     }
 
-    var maximumTempoAdjustmentPercent: Double {
+    @Published var maximumTempoAdjustmentPercent: Double {
         didSet {
             let clampedValue =
                 Self.maximumTempoAdjustmentPercentRange.clamped(
@@ -244,7 +243,7 @@ final class AutoMixPreferences {
         }
     }
 
-    var skipsQuietOpening: Bool {
+    @Published var skipsQuietOpening: Bool {
         didSet {
             defaults.set(
                 skipsQuietOpening,
@@ -253,7 +252,7 @@ final class AutoMixPreferences {
         }
     }
 
-    var minimumAnalysisConfidence: Double {
+    @Published var minimumAnalysisConfidence: Double {
         didSet {
             let clampedValue =
                 Self.minimumAnalysisConfidenceRange.clamped(
@@ -270,7 +269,7 @@ final class AutoMixPreferences {
         }
     }
 
-    var analyzesStreamingTracks: Bool {
+    @Published var analyzesStreamingTracks: Bool {
         didSet {
             defaults.set(
                 analyzesStreamingTracks,
@@ -279,7 +278,7 @@ final class AutoMixPreferences {
         }
     }
 
-    var fallbackBehavior: AutoMixFallbackBehavior {
+    @Published var fallbackBehavior: AutoMixFallbackBehavior {
         didSet {
             defaults.set(
                 fallbackBehavior.rawValue,

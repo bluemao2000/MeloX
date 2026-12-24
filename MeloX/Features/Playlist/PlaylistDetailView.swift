@@ -6,11 +6,11 @@ struct PlaylistDetailView: View {
     private let initialPlaylist: Playlist
     private let prefersToplistLayout: Bool
 
-    @Environment(NeteaseAPI.self) private var api
-    @Environment(LibraryStore.self) private var library
-    @Environment(PlayerStore.self) private var player
-    @Environment(DownloadStore.self) private var downloads
-    @Environment(AppSettings.self) private var settings
+    @EnvironmentObject private var api: NeteaseAPI
+    @EnvironmentObject private var library: LibraryStore
+    @EnvironmentObject private var player: PlayerStore
+    @EnvironmentObject private var downloads: DownloadStore
+    @EnvironmentObject private var settings: AppSettings
     @Environment(\.colorScheme) private var systemColorScheme
     @Environment(\.accessibilityReduceMotion) private var accessibilityReduceMotion
     @Environment(\.setTabViewBottomAccessorySuppressed)
@@ -34,10 +34,10 @@ struct PlaylistDetailView: View {
     @State private var playbackErrorMessage: String?
     @State private var playRequestID: UUID?
     @State private var queueFillTask: Task<Void, Never>?
-    @State private var trackLocator = MusicCollectionTrackLocator()
+    @StateObject private var trackLocator = MusicCollectionTrackLocator()
     @State private var songToLocate: Int?
     @State private var locateErrorMessage: String?
-    @State private var downloadCoordinator =
+    @StateObject private var downloadCoordinator =
         MusicCollectionDownloadCoordinator()
 
     private let trackPageSize = 100
@@ -358,7 +358,7 @@ struct PlaylistDetailView: View {
 
     @ToolbarContentBuilder
     private func playlistToolbar(for playlist: Playlist) -> some ToolbarContent {
-        ToolbarItemGroup(placement: .topBarTrailing) {
+        ToolbarItemGroup(placement: .navigationBarTrailing) {
             if songToLocate != nil {
                 ProgressView()
                     .accessibilityLabel("ui.collection.locating_playing")

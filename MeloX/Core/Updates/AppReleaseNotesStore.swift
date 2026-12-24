@@ -1,9 +1,8 @@
 import Foundation
-import Observation
+import Combine
 
 @MainActor
-@Observable
-final class AppReleaseNotesStore {
+final class AppReleaseNotesStore : ObservableObject {
     private enum Key {
         static let lastPresentedVersion =
             "appReleaseNotes.lastPresentedVersion"
@@ -11,9 +10,9 @@ final class AppReleaseNotesStore {
 
     let currentVersion: String
     let currentReleaseNotes: AppReleaseNotes?
-    private(set) var releaseNotesToPresent: AppReleaseNotes?
+    @Published private(set) var releaseNotesToPresent: AppReleaseNotes?
 
-    @ObservationIgnored
+
     private let defaults: UserDefaults
 
     init(

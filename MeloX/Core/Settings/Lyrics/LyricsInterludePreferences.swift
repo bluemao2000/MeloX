@@ -1,5 +1,5 @@
 import Foundation
-import Observation
+import Combine
 
 nonisolated enum LyricsInterludePresentationMode:
     String,
@@ -38,8 +38,7 @@ nonisolated enum LyricsInterludePresentationMode:
 }
 
 @MainActor
-@Observable
-final class LyricsInterludePreferences {
+final class LyricsInterludePreferences : ObservableObject {
     static let inferredGapDurationRange = 3.0...12.0
     static let defaultMode: LyricsInterludePresentationMode = .automatic
     static let defaultMinimumInferredGapDuration = 4.0
@@ -51,11 +50,11 @@ final class LyricsInterludePreferences {
         static let legacyEnabled = "lyricsInterludeCountdownEnabled"
     }
 
-    var mode: LyricsInterludePresentationMode {
+    @Published var mode: LyricsInterludePresentationMode {
         didSet { defaults.set(mode.rawValue, forKey: Key.mode) }
     }
 
-    var minimumInferredGapDuration: TimeInterval {
+    @Published var minimumInferredGapDuration: TimeInterval {
         didSet {
             defaults.set(
                 minimumInferredGapDuration,
@@ -64,7 +63,7 @@ final class LyricsInterludePreferences {
         }
     }
 
-    @ObservationIgnored
+
     private let defaults: UserDefaults
 
     init(defaults: UserDefaults = .standard) {

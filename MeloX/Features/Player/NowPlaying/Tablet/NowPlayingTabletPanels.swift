@@ -2,7 +2,7 @@ import SwiftUI
 
 struct NowPlayingTabletPanels: View {
     @Environment(\.accessibilityReduceMotion) private var accessibilityReduceMotion
-    @Environment(AppSettings.self) private var settings
+    @EnvironmentObject private var settings: AppSettings
 
     let pageTransition: NowPlayingTransitionCoordinator
     let song: Song

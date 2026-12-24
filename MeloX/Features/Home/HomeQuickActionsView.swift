@@ -97,7 +97,7 @@ enum HomeQuickAction: String, CaseIterable, Identifiable {
 }
 
 struct HomeQuickActionsView: View {
-    @Environment(AppSettings.self) private var settings
+    @EnvironmentObject private var settings: AppSettings
     @Environment(\.musicShelfLayout) private var layout
     @ScaledMetric(relativeTo: .body) private var compactCardWidth = 230.0
 

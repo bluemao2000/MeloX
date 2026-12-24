@@ -189,7 +189,7 @@ struct SkylineAmbientLyricsView: View {
 
 private struct SkylineAmbientLyricText: View {
     @Environment(\.accessibilityReduceMotion) private var accessibilityReduceMotion
-    @Environment(AppSettings.self) private var settings
+    @EnvironmentObject private var settings: AppSettings
 
     let item: SkylineAmbientLyricItem
     let size: CGSize

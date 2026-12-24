@@ -1,9 +1,8 @@
 import Foundation
-import Observation
+import Combine
 
 @MainActor
-@Observable
-final class AppleMusicLyricsPreferences {
+final class AppleMusicLyricsPreferences : ObservableObject {
     private enum Key {
         static let motionPreset =
             "melox.lyrics.appleMusic.motionPreset"
@@ -14,7 +13,7 @@ final class AppleMusicLyricsPreferences {
             .appleMusic26
     }
 
-    var motionPreset: AppleMusicLyricsMotionPreset {
+    @Published var motionPreset: AppleMusicLyricsMotionPreset {
         didSet {
             defaults.set(
                 motionPreset.rawValue,
@@ -27,7 +26,7 @@ final class AppleMusicLyricsPreferences {
         motionPreset == .appleMusic26
     }
 
-    @ObservationIgnored
+
     private let defaults: UserDefaults
 
     init(defaults: UserDefaults = .standard) {

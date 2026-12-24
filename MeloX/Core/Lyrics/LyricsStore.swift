@@ -1,20 +1,19 @@
 import Foundation
-import Observation
+import Combine
 
 @MainActor
-@Observable
-final class LyricsStore {
-    private(set) var songID: Int?
-    private(set) var lyrics: [LyricLine] = []
-    private(set) var plainText: String?
-    private(set) var source: LyricSource?
-    private(set) var isLoading = false
-    private(set) var errorMessage: String?
+final class LyricsStore : ObservableObject {
+    @Published private(set) var songID: Int?
+    @Published private(set) var lyrics: [LyricLine] = []
+    @Published private(set) var plainText: String?
+    @Published private(set) var source: LyricSource?
+    @Published private(set) var isLoading = false
+    @Published private(set) var errorMessage: String?
 
-    @ObservationIgnored
+
     private let service: LyricsService
 
-    @ObservationIgnored
+
     private var loadGeneration = 0
 
     init(service: LyricsService) {

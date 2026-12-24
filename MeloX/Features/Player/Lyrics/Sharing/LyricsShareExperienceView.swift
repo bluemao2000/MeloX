@@ -3,10 +3,10 @@ import SwiftUI
 import UIKit
 
 struct LyricsShareExperienceView: View {
-    @State private var store: LyricShareSelectionStore
+    @StateObject private var store: LyricShareSelectionStore
 
     init(presentation: LyricSharePresentation) {
-        _store = State(
+        _store = StateObject(
             initialValue: LyricShareSelectionStore(
                 presentation: presentation
             )

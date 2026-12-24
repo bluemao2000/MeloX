@@ -1,16 +1,16 @@
 import SwiftUI
 
 struct TextPVSettingsView: View {
-    @Environment(AppSettings.self) private var settings
+    @EnvironmentObject private var settings: AppSettings
 
     @State private var showsResetConfirmation = false
 
     var body: some View {
-        @Bindable var preferences = settings.textPV
+        let preferences = settings.textPV
 
         Form {
             Section {
-                Picker("ui.settings.text_pv.style", selection: $preferences.style) {
+                Picker("ui.settings.text_pv.style", selection: $settings.textPV.style) {
                     ForEach(TextPVStyle.allCases) { style in
                         Label(style.title, systemImage: style.systemImage)
                             .tag(style)
@@ -26,13 +26,13 @@ struct TextPVSettingsView: View {
             Section {
                 valueSlider(
                     title: L10n.string("ui.settings.text_pv.intensity"),
-                    value: $preferences.motionIntensity,
+                    value: $settings.textPV.motionIntensity,
                     range: TextPVPreferences.motionIntensityRange
                 )
 
                 valueSlider(
                     title: L10n.string("ui.settings.text_pv.speed"),
-                    value: $preferences.animationSpeed,
+                    value: $settings.textPV.animationSpeed,
                     range: TextPVPreferences.animationSpeedRange
                 )
             } header: {

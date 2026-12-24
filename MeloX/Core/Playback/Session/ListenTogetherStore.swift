@@ -1,5 +1,5 @@
 import Foundation
-import Observation
+import Combine
 
 enum ListenTogetherConnectionState: Equatable {
     case idle
@@ -74,16 +74,15 @@ enum ListenTogetherSessionError: LocalizedError {
 }
 
 @MainActor
-@Observable
-final class ListenTogetherStore {
-    var room: ListenTogetherRoom?
-    var isHost = false
-    var connectionState:
+final class ListenTogetherStore : ObservableObject {
+    @Published var room: ListenTogetherRoom?
+    @Published var isHost = false
+    @Published var connectionState:
         ListenTogetherConnectionState = .idle
-    private(set) var operation: ListenTogetherOperation?
-    var lastSyncDate: Date?
-    var errorMessage: String?
-    var noticeMessage: String?
+    @Published private(set) var operation: ListenTogetherOperation?
+    @Published var lastSyncDate: Date?
+    @Published var errorMessage: String?
+    @Published var noticeMessage: String?
 
     var isInRoom: Bool {
         room != nil
@@ -111,54 +110,54 @@ final class ListenTogetherStore {
         return components?.url
     }
 
-    @ObservationIgnored
+
     let api: NeteaseAPI
 
-    @ObservationIgnored
+
     let player: PlayerStore
 
-    @ObservationIgnored
+
     var localUserID: Int?
 
-    @ObservationIgnored
+
     var clientSequence = 0
 
     /// Play-command sequences this device just submitted. Echoes of those
     /// commands must not seek backward over playback that has already moved on.
-    @ObservationIgnored
+
     var locallyReportedCommandSequences: [Int] = []
 
-    @ObservationIgnored
+
     var monitorTask: Task<Void, Never>?
 
-    @ObservationIgnored
+
     var queueReportTask: Task<Void, Never>?
 
-    @ObservationIgnored
+
     var queueReportRevision = 0
 
-    @ObservationIgnored
+
     var transportReportTask: Task<Void, Never>?
 
-    @ObservationIgnored
+
     var pendingTransportReport: PendingListenTogetherTransportReport?
 
-    @ObservationIgnored
+
     var sessionRevision = 0
 
-    @ObservationIgnored
+
     var localChangeRevision = 0
 
-    @ObservationIgnored
+
     var synchronizingSession: Int?
 
-    @ObservationIgnored
+
     var lastPlaylistSignature: String?
 
-    @ObservationIgnored
+
     var lastCommandSignature: String?
 
-    @ObservationIgnored
+
     var consecutiveSyncFailures = 0
 
     init(api: NeteaseAPI, player: PlayerStore) {

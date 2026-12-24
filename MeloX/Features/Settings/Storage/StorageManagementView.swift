@@ -1,10 +1,10 @@
 import SwiftUI
 
 struct StorageManagementView: View {
-    @Environment(DownloadStore.self) private var downloads
-    @Environment(PlayerStore.self) private var player
+    @EnvironmentObject private var downloads: DownloadStore
+    @EnvironmentObject private var player: PlayerStore
 
-    @State private var model = StorageManagementModel()
+    @StateObject private var model = StorageManagementModel()
 
     var body: some View {
         List {
@@ -23,7 +23,7 @@ struct StorageManagementView: View {
             await model.refreshUsage()
         }
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
+            ToolbarItem(placement: .navigationBarTrailing) {
                 Button {
                     Task { await model.refreshUsage() }
                 } label: {

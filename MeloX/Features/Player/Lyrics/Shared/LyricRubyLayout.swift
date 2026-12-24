@@ -3,8 +3,12 @@ import UIKit
 
 /// Moves a transliteration run to its mapped logical position without
 /// introducing placeholder whitespace into the attributed string.
+///
+/// iOS 16 has no `TextAttribute` (iOS 18); the offset now travels as a
+/// `LyricPlacementAttributeKey` value and is currently not applied at
+/// render time (no per-run drawing hooks), so transliteration tokens
+/// flow at their natural widths.
 nonisolated struct LyricRubyPlacementTextAttribute:
-    TextAttribute,
     Hashable,
     Sendable
 {
@@ -19,7 +23,7 @@ nonisolated struct LyricRubyPlacementTextAttribute:
 struct LyricRubyRow: Identifiable {
     let id: Int
     let width: CGFloat
-    let romanizationText: Text
+    let romanizationText: LyricAttributedText
     let plainRomanizationText: String
     let romanizationTrailingVisualOverflow: CGFloat
     let hasTimedContent: Bool

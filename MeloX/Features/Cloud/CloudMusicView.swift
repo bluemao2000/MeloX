@@ -4,9 +4,9 @@ import UniformTypeIdentifiers
 struct CloudMusicView: View {
     let searchQuery: String
 
-    @Environment(CloudMusicStore.self) private var cloud
-    @Environment(PlayerStore.self) private var player
-    @Environment(AppSettings.self) private var settings
+    @EnvironmentObject private var cloud: CloudMusicStore
+    @EnvironmentObject private var player: PlayerStore
+    @EnvironmentObject private var settings: AppSettings
 
     @State private var showsFileImporter = false
     @State private var pendingDeletion: CloudSong?
@@ -17,7 +17,7 @@ struct CloudMusicView: View {
         content
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
+                ToolbarItem(placement: .navigationBarTrailing) {
                     Button {
                         showsFileImporter = true
                     } label: {

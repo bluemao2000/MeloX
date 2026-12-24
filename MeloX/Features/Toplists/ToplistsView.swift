@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct ToplistsView: View {
-    @Environment(NeteaseAPI.self) private var api
+    @EnvironmentObject private var api: NeteaseAPI
 
     @State private var playlists: [Playlist] = []
     @State private var phase: LoadingPhase = .loading

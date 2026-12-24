@@ -220,33 +220,3 @@ struct FloatingLyricsContentView: View {
         )
     }
 }
-
-#Preview("Floating Lyrics") {
-    FloatingLyricsContentView(
-        presentation: FloatingLyricsPresentation(
-            songID: 1,
-            title: L10n.string("ui.preview.now_playing_song"),
-            artist: L10n.string("ui.common.artist"),
-            currentLine: nil,
-            upcomingLines: [
-                LyricLine(
-                    time: 18,
-                    text: L10n.string("ui.preview.next_lyric")
-                ),
-                LyricLine(
-                    time: 24,
-                    text: L10n.string("ui.preview.distant_lyrics")
-                ),
-            ],
-            fallbackText: L10n.string("ui.preview.floating_lyrics_fallback"),
-            playbackTime: 12.5,
-            isPlaying: true,
-            usesPseudoTiming: false,
-            showsTranslation: true,
-            backgroundOpacity: 1,
-            fontScale: 1
-        ),
-        artworkImage: nil
-    )
-    .frame(width: 480, height: 160)
-}

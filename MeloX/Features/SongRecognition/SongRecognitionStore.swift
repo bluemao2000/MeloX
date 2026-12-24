@@ -1,5 +1,5 @@
 import Foundation
-import Observation
+import Combine
 import UIKit
 
 enum SongRecognitionPhase: Equatable {
@@ -27,27 +27,26 @@ struct SongRecognitionFailure: Equatable {
 }
 
 @MainActor
-@Observable
-final class SongRecognitionStore {
+final class SongRecognitionStore : ObservableObject {
     private static let queryInterval = 3
     private static let maximumStoredResults = 100
 
-    private(set) var phase: SongRecognitionPhase = .ready
-    private(set) var results: [SongRecognitionResult] = []
-    private(set) var isContinuous = false
-    private(set) var audioSource: SongRecognitionAudioSource = .microphone
+    @Published private(set) var phase: SongRecognitionPhase = .ready
+    @Published private(set) var results: [SongRecognitionResult] = []
+    @Published private(set) var isContinuous = false
+    @Published private(set) var audioSource: SongRecognitionAudioSource = .microphone
 
-    @ObservationIgnored
+
     private let recorder = SongRecognitionAudioRecorder()
 
-    @ObservationIgnored
+
     private let fingerprintGenerator =
         NeteaseAudioFingerprintGenerator()
 
-    @ObservationIgnored
+
     private var recognitionTask: Task<Void, Never>?
 
-    @ObservationIgnored
+
     private var generation = 0
 
     func start(

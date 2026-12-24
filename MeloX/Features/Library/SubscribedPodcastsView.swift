@@ -3,7 +3,7 @@ import SwiftUI
 struct SubscribedPodcastsView: View {
     let searchQuery: String
 
-    @Environment(LibraryStore.self) private var library
+    @EnvironmentObject private var library: LibraryStore
 
     @State private var searchReloadToken = 0
     @State private var searchPreparationID: UUID?

@@ -2,14 +2,13 @@ import SwiftUI
 
 struct AboutView: View {
     @Environment(\.openURL) private var openURL
-    @Environment(AppSettings.self) private var settings
-    @Environment(AppReleaseNotesStore.self) private var releaseNotes
+    @EnvironmentObject private var settings: AppSettings
+    @EnvironmentObject private var releaseNotes: AppReleaseNotesStore
 
     @State private var isCheckingUpdate = false
     @State private var updateAlert: AppUpdateAlert?
 
     var body: some View {
-        @Bindable var settings = settings
 
         Form {
             Section {

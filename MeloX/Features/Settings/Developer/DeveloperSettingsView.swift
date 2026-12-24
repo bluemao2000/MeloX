@@ -1,10 +1,9 @@
 import SwiftUI
 
 struct DeveloperSettingsView: View {
-    @Environment(AppSettings.self) private var settings
+    @EnvironmentObject private var settings: AppSettings
 
     var body: some View {
-        @Bindable var settings = settings
 
         Form {
             Section {

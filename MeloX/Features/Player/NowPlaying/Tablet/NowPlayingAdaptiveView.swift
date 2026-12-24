@@ -3,7 +3,7 @@ import SwiftUI
 @available(iOS 27.1, *)
 struct NowPlayingAdaptiveView: View {
     @Environment(\.accessibilityReduceMotion) private var accessibilityReduceMotion
-    @Environment(AppSettings.self) private var settings
+    @EnvironmentObject private var settings: AppSettings
 
     @Binding var page: NowPlayingPage
     let pageTransition: NowPlayingTransitionCoordinator

@@ -5,12 +5,12 @@ struct SongRecognitionView: View {
     @Environment(\.accessibilityReduceMotion)
     private var accessibilityReduceMotion
     @Environment(\.openURL) private var openURL
-    @Environment(NeteaseAPI.self) private var api
-    @Environment(PlayerStore.self) private var player
-    @Environment(LibraryStore.self) private var library
-    @Environment(AppSettings.self) private var settings
+    @EnvironmentObject private var api: NeteaseAPI
+    @EnvironmentObject private var player: PlayerStore
+    @EnvironmentObject private var library: LibraryStore
+    @EnvironmentObject private var settings: AppSettings
 
-    @State private var recognition = SongRecognitionStore()
+    @StateObject private var recognition = SongRecognitionStore()
 
     var body: some View {
         Group {
@@ -175,11 +175,6 @@ struct SongRecognitionView: View {
         Image(systemName: "waveform")
             .font(.system(size: 64, weight: .medium))
             .foregroundStyle(.tint)
-            .symbolEffect(
-                .variableColor.iterative,
-                options: .repeating.speed(1.2),
-                isActive: !accessibilityReduceMotion
-            )
             .accessibilityHidden(true)
     }
 
